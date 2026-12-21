@@ -115,6 +115,19 @@ a {
 }
 a:hover, a:focus-visible { background: var(--accent); color: var(--bg); text-decoration: none; text-shadow: none; outline: none; }
 
+button.copy {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: copy;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-shadow: 0 0 6px var(--glow);
+}
+button.copy:hover, button.copy:focus-visible { background: var(--accent); color: var(--bg); text-shadow: none; outline: none; }
+
 button.cmd {
   font: inherit;
   color: var(--accent);

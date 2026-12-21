@@ -88,12 +88,23 @@
       { title: 'HSC (FYJC-SYJC)', org: 'Vidyanidhi Junior College', detail: '74%', period: '2020 - 2022' },
     ],
 
-    certificates: { text: 'Certificates from NPTEL, Coursera, AWS and others', link: '#TODO' },
+    // `git log`: newest first. `cmd` makes the line clickable; `ref` is the (HEAD -> main) style label.
+    timeline: [
+      { date: 'Sep 2026', msg: 'feat(edgeio): edge device health monitoring, Kafka -> TimescaleDB', cmd: 'cat edgeio', ref: 'HEAD -> main' },
+      { date: 'Aug 2026', msg: 'feat(winstream): RTSP-to-RTMP relay, 72h soak with zero errors', cmd: 'cat winstream' },
+      { date: 'Jul 2026', msg: 'promote: DevOps & Data Engineer @ Blue', cmd: 'experience', ref: 'tag: v1.0' },
+      { date: '2026', msg: 'merge: B.E. Computer Engineering, CGPA 8.84', cmd: 'education' },
+      { date: 'Dec 2025', msg: 'join: DevOps Intern @ Blue, 50+ edge sites', cmd: 'experience' },
+      { date: 'Jan 2024', msg: 'chore: IT/Networking Intern @ Orchid', cmd: 'experience' },
+      { date: '2022', msg: 'init: start B.E. Computer Engineering @ Rizvi', cmd: 'education' },
+    ],
+
+    certificates: { text: 'Certificates from NPTEL, Coursera, AWS and others', link: 'https://drive.google.com/drive/folders/1kQE6LaL1cck7H9LRiBM1tS_zwcNUCwBo?usp=sharing' },
 
     links: {
       email: 'nishadbagul0@gmail.com',
       github: 'https://github.com/nish8d',
-      linkedin: '#TODO',
+      linkedin: 'https://www.linkedin.com/in/nishad8',
       resume: 'assets/NishadB_Resume.pdf',
     },
   };

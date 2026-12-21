@@ -99,3 +99,23 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
 ## Left open
 - GitHub links for Edgeio and Winstream — placeholders until provided.
 - LinkedIn URL and certificates URL — placeholders until provided.
+
+## Round 3: sharing, new commands, cat memory
+
+- **Link previews:** Open Graph + Twitter card tags in `index.html`. The image `assets/og.png` (1200x630)
+  is a screenshot of the real site at 1.5x zoom, so text stays readable in small LinkedIn/Slack cards.
+- **Favicon:** `assets/favicon.svg` (pixel cat face) plus `assets/apple-touch-icon.png` (180x180) for iOS.
+- **404:** `404.html`, served by GitHub Pages for any missing URL. Uses absolute paths (`/style.css`)
+  because it can be served at any depth. Prints `bash: cd: <path>: No such file or directory` and a `cd ~` link.
+- **Copy email:** new segment type `{type:'copy', text, value}`; `contact` renders the email as a copy
+  button (with a separate `write` mailto link). Clipboard API, falling back to `execCommand('copy')`.
+- **`git log`:** career as commits, from `content.timeline` (newest first). Hashes are stable, derived from
+  the text. Each line has a chip for the matching command. `git status` is a small easter egg.
+- **`kubectl get pods -n skills`:** every skill from `content.skills` as a Running pod, NODE = skill group.
+  The terminal passes `ctx.cols`; under ~60 columns only NAME and STATUS are shown so rows don't wrap.
+  In `help` it appears as a short `[kubectl]` chip (segment `run` field = command it executes).
+- **Cat memory:** `localStorage.cat = {pets, feeds, highfives, lastFed, firstSeen}`. Mood (`P.catMood`,
+  pure, in commands.js): never fed = curious, fed < 24h = happy, < 72h = hungry, older = grumpy.
+  Hungry/grumpy cats say so in a bubble every 15-30 s while sitting. `cat stats` shows it all.
+- **`play`:** high-five. The cat raises a paw (sprite `hi5`), a hand slides in from the right and taps it,
+  sparkles, then "high five!". The cat always faces right for this: `allowedRange` keeps room there.

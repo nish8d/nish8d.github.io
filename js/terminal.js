@@ -31,13 +31,43 @@
       el.type = 'button';
       el.className = 'cmd';
       el.textContent = seg.text;
-      el.addEventListener('click', (e) => { e.stopPropagation(); submit(seg.text, true); });
+      el.addEventListener('click', (e) => { e.stopPropagation(); submit(seg.run || seg.text, true); });
+      return el;
+    }
+    if (seg.type === 'copy') {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'copy';
+      el.textContent = seg.text;
+      el.title = 'click to copy';
+      el.addEventListener('click', (e) => { e.stopPropagation(); copyText(seg.value, el); });
       return el;
     }
     const el = document.createElement('span');
     if (seg.cls) el.className = seg.cls;
     el.textContent = seg.text;
     return el;
+  }
+
+  // Clipboard API needs https or localhost; fall back to a hidden textarea elsewhere.
+  async function copyText(value, el) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(value); ok = true; } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      ta.remove();
+    }
+    const lineEl = el.parentElement;
+    const note = lineEl.querySelector('.copied') || document.createElement('span');
+    note.className = 'copied dim';
+    note.textContent = ok ? '  ✓ copied' : '  (copy failed, select it instead)';
+    lineEl.appendChild(note);
+    clearTimeout(note._t);
+    note._t = setTimeout(() => note.remove(), 2500);
   }
 
   function printLine(segs, extraClass) {
@@ -102,7 +132,8 @@
     if (trimmed) history.push(trimmed);
     histIdx = history.length;
     setActiveWindow(text);
-    const res = P.run(text, { history: history.slice() });
+    const cols = Math.floor(output.clientWidth / charW) || 80;
+    const res = P.run(text, { history: history.slice(), cols, cat: P.catStats ? P.catStats() : null });
     if (res.clear) { output.textContent = ''; return; }
     if (res.theme) applyTheme(res.theme);
     if (res.pet) window.dispatchEvent(new CustomEvent('pet:action', { detail: res.pet }));

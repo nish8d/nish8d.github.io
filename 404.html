@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 · nishad@portfolio:~</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <script>
+    try { var th = localStorage.getItem('theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+  </script>
+  <!-- Absolute paths: GitHub Pages serves this page for any missing URL, at any depth. -->
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main id="term">
+    <div id="output">
+      <div class="line cmd-echo"><span class="prompt">nishad@portfolio:~$</span><span class="typed">cd <span id="path">/</span></span></div>
+      <div class="line"><span class="err">bash: cd: <span id="path2">/</span>: No such file or directory</span></div>
+      <div class="line"></div>
+      <div class="line"><span class="cat">      /\_/\</span></div>
+      <div class="line"><span class="cat">     ( o.o )  ?</span></div>
+      <div class="line"><span class="cat"> ====m=====m====</span></div>
+      <div class="line"></div>
+      <div class="line"><span class="dim">this page doesn't exist. head back home:</span></div>
+      <div class="line cmd-echo"><span class="prompt">nishad@portfolio:~$</span><a href="/">cd ~</a></div>
+    </div>
+  </main>
+  <script>
+    var p = decodeURIComponent(location.pathname);
+    document.getElementById('path').textContent = p;
+    document.getElementById('path2').textContent = p;
+  </script>
+</body>
+</html>

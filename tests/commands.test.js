@@ -55,7 +55,7 @@ test('easter eggs respond', () => {
 });
 
 test('open placeholder and real targets', () => {
-  assert.match(textOf(P.run('open linkedin')), /coming soon/);
+  assert.strictEqual(P.run('open linkedin').open, 'https://www.linkedin.com/in/nishad8');
   assert.strictEqual(P.run('open github').open, 'https://github.com/nish8d');
   assert.match(textOf(P.run('open nope')), /unknown target/);
 });
@@ -114,4 +114,93 @@ test('pet commands emit a pet action', () => {
   assert.strictEqual(P.run('cat').pet, 'meow');
   assert.strictEqual(P.run('cat edgeio').pet, undefined);
   assert.deepStrictEqual(P.complete('pe'), ['pet']);
+});
+
+test('no placeholder links are left', () => {
+  assert.ok(!JSON.stringify(P.content).includes('#TODO'));
+  assert.ok(!textOf(P.run('education')).includes('coming soon'));
+  assert.ok(segs(P.run('education')).some((s) => s.type === 'link' && s.href.includes('drive.google.com')));
+});
+
+test('contact: email is a copy button, linkedin is a link', () => {
+  const s = segs(P.run('contact'));
+  const copy = s.find((x) => x.type === 'copy');
+  assert.ok(copy, 'copy segment');
+  assert.strictEqual(copy.value, P.content.links.email);
+  assert.ok(s.some((x) => x.type === 'link' && x.href === 'https://www.linkedin.com/in/nishad8'));
+  assert.ok(s.some((x) => x.type === 'link' && x.href === 'mailto:' + P.content.links.email));
+});
+
+test('git log shows the career timeline, newest first', () => {
+  const res = P.run('git log');
+  const txt = textOf(res);
+  const lines = txt.split('\n').filter((l) => l.startsWith('* '));
+  assert.strictEqual(lines.length, P.content.timeline.length);
+  assert.match(lines[0], /^\* [0-9a-f]{7} \(HEAD -> main\)/);
+  assert.match(txt, /edgeio/);
+  assert.match(txt, /init: start B\.E\./);
+  // hashes are stable between runs
+  assert.strictEqual(textOf(P.run('git log')), txt);
+  assert.ok(segs(res).some((s) => s.type === 'cmd' && s.text === 'cat edgeio'));
+  assert.strictEqual(textOf(P.run('git log --oneline')), txt);
+});
+
+test('git status and unknown git subcommands', () => {
+  assert.match(textOf(P.run('git status')), /working tree clean/);
+  assert.match(textOf(P.run('git')), /usage/);
+  assert.match(textOf(P.run('git push')), /not a git command|try/i);
+  assert.deepStrictEqual(P.complete('git l'), ['git log']);
+  assert.deepStrictEqual(P.complete('gi'), ['git']);
+});
+
+test('kubectl get pods -n skills lists skills as pods', () => {
+  const txt = textOf(P.run('kubectl get pods -n skills'));
+  assert.match(txt, /NAME\s+READY\s+STATUS/);
+  for (const k of ['kafka', 'ffmpeg', 'docker', 'python', 'pytorch']) assert.match(txt, new RegExp('^' + k + '-[a-z0-9]{5}', 'm'), k);
+  assert.match(txt, /Running/);
+  assert.strictEqual(textOf(P.run('kubectl get pods --namespace skills')), txt);
+  assert.strictEqual(textOf(P.run('kubectl get pods -n skills', { cols: 200 })), txt);
+});
+
+test('kubectl narrow terminals drop columns', () => {
+  const narrow = textOf(P.run('kubectl get pods -n skills', { cols: 40 }));
+  assert.ok(!/RESTARTS/.test(narrow));
+  assert.ok(narrow.split('\n').every((l) => l.length <= 40), narrow);
+});
+
+test('kubectl default namespace hints at skills', () => {
+  const txt = textOf(P.run('kubectl get pods'));
+  assert.match(txt, /No resources found in default namespace/);
+  assert.ok(segs(P.run('kubectl get pods')).some((s) => s.type === 'cmd' && s.text === 'kubectl get pods -n skills'));
+  assert.ok(segs(P.run('kubectl')).some((s) => s.type === 'cmd' && s.text === 'kubectl get pods -n skills'));
+  assert.deepStrictEqual(P.complete('kub'), ['kubectl']);
+  assert.deepStrictEqual(P.complete('kubectl g'), ['kubectl get pods -n skills']);
+});
+
+test('play makes the cat high-five', () => {
+  assert.strictEqual(P.run('play').pet, 'play');
+  assert.match(textOf(P.run('play')), /high.five/i);
+});
+
+test('cat stats reads the stats passed in ctx', () => {
+  const now = Date.UTC(2026, 11, 21, 12);
+  const stats = { pets: 5, feeds: 2, highfives: 3, lastFed: now - 2 * 3600e3, firstSeen: Date.UTC(2026, 11, 1), now };
+  const txt = textOf(P.run('cat stats', { cat: stats }));
+  assert.match(txt, /petted\s+5/);
+  assert.match(txt, /fed\s+2/);
+  assert.match(txt, /high-fives\s+3/);
+  assert.match(txt, /happy/);
+  assert.match(txt, /2h ago/);
+  assert.ok(segs(P.run('cat stats', { cat: stats })).some((s) => s.type === 'cmd' && s.text === 'play'));
+  assert.strictEqual(P.run('cat stats').pet, undefined);
+  assert.match(textOf(P.run('cat stats')), /petted\s+0/); // no ctx: zeros, no crash
+  assert.deepStrictEqual(P.complete('cat s'), ['cat stats']);
+});
+
+test('cat mood follows time since last fed', () => {
+  assert.strictEqual(P.catMood({ lastFed: 0, firstSeen: 0, now: 1 }), 'curious'); // never fed
+  const h = 3600e3, now = 100 * 24 * h;
+  assert.strictEqual(P.catMood({ lastFed: now - 2 * h, now }), 'happy');
+  assert.strictEqual(P.catMood({ lastFed: now - 30 * h, now }), 'hungry');
+  assert.strictEqual(P.catMood({ lastFed: now - 4 * 24 * h, now }), 'grumpy');
 });

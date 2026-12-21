@@ -1,6 +1,7 @@
 // Pixel cat that lives in the empty strip to the right of the terminal text.
 // It never walks over text: its allowed range is recomputed every frame. It reacts to clicks
-// and to the `pet:action` event the terminal fires for `pet`, `feed` and bare `cat`.
+// and to the `pet:action` event the terminal fires for `pet`, `feed`, `play` and bare `cat`.
+// It remembers visitors in localStorage: counts, when it was last fed, and its mood.
 (function () {
   // '#' = fur, 'o' = eye (left transparent), '.' = empty. Cats face right, 16 x 12.
   const SPRITES = {
@@ -74,6 +75,20 @@
       '..#.....#######.',
       '...######.#.#...',
     ],
+    hi5: [ // sitting, head tucked left, front paw raised high on the right
+      '.........#...#..',
+      '.........##.##..',
+      '.........#####.#',
+      '.........#o#o#.#',
+      '.........#####.#',
+      '........######.#',
+      '........########',
+      '........#######.',
+      '.#......#######.',
+      '.#......#######.',
+      '..#.....#######.',
+      '...######.#.....',
+    ],
     sleep: [
       '................',
       '................',
@@ -91,6 +106,7 @@
   };
   const PROPS = {
     hand: ['.####..', '######.', '#######', '.#.#.#.', '.#.#.#.'],
+    palm: ['.#.#.#', '.#.#.#', '.#####', '######', '.#####', '..####', '..###.'], // fingers up, thumb toward the cat
     bowlFull: ['.#.##.#.', '#.####.#', '.######.', '..####..'],
     bowlHalf: ['........', '#.#.##.#', '.######.', '..####..'],
     bowlEmpty: ['........', '#......#', '.######.', '..####..'],
@@ -122,6 +138,25 @@
   const SLEEP_AFTER = 25000; // ms without input
   const PET_MS = 2400;
   const FEED_MS = 3200;
+  const PLAY_MS = 2200;
+  const PLAY_HIT = 650; // ms until the hand meets the paw
+  const ANIM_MS = { pet: PET_MS, feed: FEED_MS, play: PLAY_MS };
+
+  // ---- memory (per browser) ----
+  const KEY = 'cat';
+  function load() {
+    try { return Object.assign({ pets: 0, feeds: 0, highfives: 0, lastFed: 0, firstSeen: 0 }, JSON.parse(localStorage.getItem(KEY) || '{}')); }
+    catch (e) { return { pets: 0, feeds: 0, highfives: 0, lastFed: 0, firstSeen: 0 }; }
+  }
+  const mem = load();
+  if (!mem.firstSeen) mem.firstSeen = Date.now();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* private mode */ } }
+  save();
+  const P = window.Portfolio || {};
+  const mood = () => (P.catMood ? P.catMood(Object.assign({}, mem, { now: Date.now() })) : 'happy');
+  P.catStats = () => Object.assign({}, mem, { now: Date.now() });
+  const NAG = { hungry: ['feed me?', 'meow? (hungry)', '*stares at bowl*'], grumpy: ['hmph.', '>:(', 'you forgot me'] };
+  let nextNag = performance.now() + 4000;
 
   const cat = {
     x: innerWidth + 10,
@@ -157,6 +192,7 @@
     if (cat.mode === 'anim') {
       if (cat.anim.kind === 'pet') return 'happy';
       const t = now - cat.anim.start;
+      if (cat.anim.kind === 'play') return t < 350 ? 'sit' : t < 1500 ? 'hi5' : 'happy';
       return t > 300 && t < FEED_MS - 500 && Math.floor(t / 260) % 2 ? 'eat' : 'sit';
     }
     return 'sit';
@@ -193,6 +229,15 @@
       left = cat.x + headPx - (rows[0].length * s) / 2 + stroke;
       bottom = floor() + H * s - s + (1 - drop + lift) * 6 * s;
       pg.canvas.style.opacity = String(Math.max(0, 1 - lift));
+    } else if (cat.anim.kind === 'play') {
+      // Hand slides in from the right, taps the raised paw, then backs off and fades.
+      rows = PROPS.palm;
+      if (t > 1500) { prop.style.display = 'none'; return; }
+      const far = 10 * s;
+      const gap = t < PLAY_HIT ? (1 - t / PLAY_HIT) * far : t < 1100 ? 0 : ((t - 1100) / 400) * far;
+      left = cat.x + W * s + gap;
+      bottom = floor() + 4 * s; // palm centred on the raised paw
+      pg.canvas.style.opacity = String(Math.min(1, t / 200, t > 1100 ? 1 - (t - 1100) / 400 : 1));
     } else {
       const eaten = t / (FEED_MS - 600);
       rows = eaten < 0.4 ? PROPS.bowlFull : eaten < 0.8 ? PROPS.bowlHalf : PROPS.bowlEmpty;
@@ -204,7 +249,7 @@
     prop.width = rows[0].length;
     prop.height = rows.length;
     pg.clearRect(0, 0, prop.width, prop.height);
-    paint(pg, rows, cat.anim.kind === 'pet' ? color('--fg', '#c8f7d0') : color('--accent', '#33ff66'), false);
+    paint(pg, rows, cat.anim.kind !== 'feed' ? color('--fg', '#c8f7d0') : color('--accent', '#33ff66'), false);
     prop.style.display = 'block';
     prop.style.width = prop.width * s + 'px';
     prop.style.height = prop.height * s + 'px';
@@ -251,6 +296,11 @@
       const range = allowedRange();
       if (range) cat.dir = cat.x + 8 * SCALE() <= range[1] ? 1 : -1;
     }
+    if (kind === 'play') {
+      cat.dir = 1; // allowedRange always leaves room on the right for the hand
+      setTimeout(() => { fx('✦', 'pet-heart', 15, 1000); fx('✦', 'pet-heart', 18, 1000); }, PLAY_HIT);
+      setTimeout(() => bubble('high five!'), PLAY_HIT + 450);
+    }
     cat.mode = 'anim';
     cat.anim = { kind, start: now };
     if (kind === 'pet') setTimeout(hearts, 700);
@@ -262,20 +312,29 @@
     cat.anim = null;
     cat.mode = 'sit';
     cat.until = now + 2500;
-    if (kind === 'pet') bubble('purr');
-    else { bubble('nom!'); hearts(); }
+    if (kind === 'pet') bubble(mood() === 'grumpy' ? '...fine. purr' : 'purr');
+    else if (kind === 'feed') { bubble('nom!'); hearts(); }
+    else hearts();
     draw();
+  }
+
+  function remember(kind) {
+    if (kind === 'pet') mem.pets++;
+    else if (kind === 'play') mem.highfives++;
+    else if (kind === 'feed') { mem.feeds++; mem.lastFed = Date.now(); }
+    save();
   }
 
   function react(kind) {
     wake();
+    remember(kind);
     if (!cat.visible || cat.mode === 'away') return; // nobody there to react
     if (cat.mode === 'anim') return; // let the current one finish
-    if ((kind === 'pet' || kind === 'feed') && !reduceMotion) startAnim(kind);
+    if (ANIM_MS[kind] && !reduceMotion) startAnim(kind);
     else {
       cat.mode = 'sit';
       cat.until = performance.now() + 3000;
-      bubble(kind === 'pet' ? 'purr' : kind === 'feed' ? 'nom!' : 'meow!');
+      bubble({ pet: 'purr', feed: 'nom!', play: 'high five!' }[kind] || 'meow!');
       if (kind !== 'meow') hearts();
       draw();
     }
@@ -319,7 +378,7 @@
       }
 
       if (cat.mode === 'anim') {
-        const len = cat.anim.kind === 'pet' ? PET_MS : FEED_MS;
+        const len = ANIM_MS[cat.anim.kind];
         if (now - cat.anim.start >= len) finishAnim(now);
         else draw();
       } else if (reduceMotion) {
@@ -335,6 +394,14 @@
       } else if (cat.mode === 'sit' && now > cat.until) {
         if (now - lastInput > SLEEP_AFTER) { cat.mode = 'sleep'; draw(); }
         else pickTarget(range);
+      }
+
+      // A hungry or grumpy cat (returning visitor, not fed in a while) says so now and then.
+      const m = mood();
+      if (NAG[m] && cat.visible && cat.mode === 'sit' && now > nextNag) {
+        const lines = NAG[m];
+        bubble(lines[Math.floor(Math.random() * lines.length)]);
+        nextNag = now + 15000 + Math.random() * 15000;
       }
 
       if (cat.mode === 'sleep' && now - zTimer > 1400) { zTimer = now; fx('z', 'pet-z', 12, 2200); }

@@ -6,7 +6,9 @@
   // ---- segment helpers ----
   const t = (text, cls) => ({ type: 'text', text, cls });
   const a = (text, href) => ({ type: 'link', text, href });
-  const cmd = (text) => ({ type: 'cmd', text });
+  // `run` (optional) is what a chip executes when it differs from its label.
+  const cmd = (text, run) => (run ? { type: 'cmd', text, run } : { type: 'cmd', text });
+  const copy = (text, value) => ({ type: 'copy', text, value });
   const line = (...segs) => segs;
   const blank = () => [t('')];
   const head = (s) => line(t(s, 'head'));
@@ -19,6 +21,33 @@
     names.forEach((n, i) => { if (i) out.push(t('  ')); out.push(cmd(n)); });
     return out;
   };
+
+  // Short stable hex/alnum ids (fake commit hashes, pod suffixes) derived from text.
+  function hashOf(str, len, alphabet) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let out = '';
+    for (let i = 0; i < len; i++) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; out += alphabet[h % alphabet.length]; }
+    return out;
+  }
+  const HEX = '0123456789abcdef';
+  const ALNUM = 'bcdfghjklmnpqrstvwxz2456789'; // kubectl-style pod suffix alphabet
+
+  // The pet's mood, from how long ago it was last fed. Shared with pet.js.
+  const HOUR = 3600e3;
+  function catMood(st) {
+    if (!st || !st.lastFed) return 'curious';
+    const since = (st.now || Date.now()) - st.lastFed;
+    if (since < 24 * HOUR) return 'happy';
+    if (since < 72 * HOUR) return 'hungry';
+    return 'grumpy';
+  }
+  function ago(ms) {
+    if (ms < 60e3) return 'just now';
+    if (ms < HOUR) return Math.floor(ms / 60e3) + 'm ago';
+    if (ms < 48 * HOUR) return Math.floor(ms / HOUR) + 'h ago';
+    return Math.floor(ms / (24 * HOUR)) + 'd ago';
+  }
 
   const MAIN = ['about', 'projects', 'experience', 'skills', 'education', 'resume', 'contact', 'help'];
   const PROJECT_IDS = Object.keys(c.projects);
@@ -56,6 +85,10 @@
     ['date', 'current date'],
     ['pet', 'pet the cat'],
     ['feed', 'give the cat a treat'],
+    ['play', 'high-five the cat'],
+    ['cat stats', 'how the cat is doing'],
+    ['git log', 'my career, as commits'],
+    ['kubectl', 'my skills, as pods', 'kubectl get pods -n skills'],
     ['theme <name>', 'colors: ' + THEMES.join(', ')],
     ['clear', 'clear the screen (Ctrl+L)'],
     ['help', 'this list'],
@@ -64,9 +97,11 @@
   const handlers = {
     help() {
       const out = [head('Available commands'), blank()];
-      for (const [name, desc] of HELP) {
-        const label = name.includes('<') ? t(name) : cmd(name);
-        out.push(line(label, t(' '.repeat(Math.max(1, 16 - name.length)) + desc, 'dim')));
+      for (const [name, desc, run] of HELP) {
+        const isCmd = !name.includes('<');
+        const label = isCmd ? cmd(name, run) : t(name);
+        const w = name.length + (isCmd ? 2 : 0); // chips render with [ ]
+        out.push(line(label, t(' '.repeat(Math.max(1, 18 - w)) + desc, 'dim')));
       }
       out.push(blank(), line(t('Tip: click any highlighted command, use Tab to complete, ↑/↓ for history.', 'dim')));
       return out;
@@ -96,9 +131,10 @@
       return out;
     },
 
-    cat(args) {
+    cat(args, ctx) {
       if (!args.length) return { pet: 'meow', blocks: [...banner(), blank(), line(t('usage: cat <project>   (try: ', 'dim'), ...chips(PROJECT_IDS.map((i) => 'cat ' + i)), t(')', 'dim'))] };
       const id = normalizeFile(args[0]);
+      if (id === 'stats') return catStats(ctx);
       const files = { 'about.txt': 'about', 'contact.txt': 'contact', 'skills.txt': 'skills', 'resume.pdf': 'resume' };
       if (files[id]) return handlers[files[id]]([]);
       const p = c.projects[id];
@@ -152,9 +188,11 @@
       return [
         head('Contact'),
         blank(),
-        line(t('email     ', 'accent'), a(L.email, 'mailto:' + L.email)),
+        line(t('email     ', 'accent'), copy(L.email, L.email), t('  '), a('write', 'mailto:' + L.email)),
         line(t('github    ', 'accent'), a(L.github.replace('https://', ''), L.github)),
-        line(t('linkedin  ', 'accent'), maybeLink('linkedin', L.linkedin)),
+        line(t('linkedin  ', 'accent'), maybeLink(L.linkedin.replace('https://www.', ''), L.linkedin)),
+        blank(),
+        line(t('click the email to copy it.', 'dim')),
       ];
     },
 
@@ -223,6 +261,34 @@
       return { blocks: [line(t('you toss a treat. nom nom.', 'dim'))], pet: 'feed' };
     },
 
+    play() {
+      return { blocks: [line(t('you hold up your hand... the cat goes for a high-five!', 'dim'))], pet: 'play' };
+    },
+
+    git(args) {
+      const sub = (args[0] || '').toLowerCase();
+      if (sub === 'log') return gitLog();
+      if (sub === 'status') {
+        return [line(t('On branch main')), line(t("Your branch is up to date with 'origin/main'.")), blank(), line(t('nothing to commit, working tree clean'))];
+      }
+      if (!sub) return [line(t('usage: git <command>   try: ', 'dim'), ...chips(['git log', 'git status']))];
+      return [line(t("git: '" + args[0] + "' is not a git command here. try: ", 'err'), ...chips(['git log', 'git status']))];
+    },
+
+    kubectl(args, ctx) {
+      const a0 = args.map((x) => x.toLowerCase());
+      const ns = (() => {
+        const i = a0.findIndex((x) => x === '-n' || x === '--namespace');
+        if (i >= 0) return a0[i + 1] || '';
+        const eq = a0.find((x) => x.startsWith('--namespace='));
+        return eq ? eq.split('=')[1] : 'default';
+      })();
+      const hint = line(t('try: ', 'dim'), cmd('kubectl get pods -n skills'));
+      if (a0[0] !== 'get' || !/^(pods?|po)$/.test(a0[1] || '')) return [line(t('usage: kubectl get pods -n <namespace>', 'dim')), hint];
+      if (ns !== 'skills') return [line(t('No resources found in ' + (ns || 'default') + ' namespace.')), hint];
+      return kubePods((ctx && ctx.cols) || 200);
+    },
+
     theme(args) {
       const name = (args[0] || '').toLowerCase();
       if (!name) return [line(t('usage: theme <name>   ', 'dim'), ...chips(THEMES.map((n) => 'theme ' + n)))];
@@ -248,9 +314,60 @@
     },
   };
 
+  function gitLog() {
+    const out = [];
+    for (const c0 of c.timeline) {
+      const hash = hashOf(c0.date + c0.msg, 7, HEX);
+      const segsL = [t('* ', 'accent'), t(hash, 'accent'), t(' ')];
+      if (c0.ref) segsL.push(t('(' + c0.ref + ') ', 'title'));
+      segsL.push(t(c0.date.padEnd(9), 'dim'), t(c0.msg));
+      if (c0.cmd) segsL.push(t('  '), cmd(c0.cmd));
+      out.push(line(...segsL));
+    }
+    return out;
+  }
+
+  // Skills as pods. On narrow screens, keep only NAME and STATUS so rows don't wrap.
+  function kubePods(cols) {
+    const rows = [];
+    for (const [group, list] of Object.entries(c.skills)) {
+      const node = group.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+      for (const raw of list.split(',')) {
+        const name = raw.trim().toLowerCase().replace(/^apache /, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        rows.push({ name: name + '-' + hashOf(name, 5, ALNUM), node });
+      }
+    }
+    const nameW = Math.max(4, ...rows.map((r) => r.name.length)) + 3;
+    const nodeW = Math.max(4, ...rows.map((r) => r.node.length));
+    const wide = nameW + 'READY   STATUS    RESTARTS   '.length + nodeW <= cols;
+    const fmt = (n, ready, status, restarts, node) =>
+      wide ? n.padEnd(nameW) + ready.padEnd(8) + status.padEnd(10) + restarts.padEnd(11) + node : n.padEnd(nameW) + status;
+    const out = [line(t(fmt('NAME', 'READY', 'STATUS', 'RESTARTS', 'NODE'), 'dim'))];
+    for (const r of rows) {
+      const s0 = fmt(r.name, '1/1', 'Running', '0', r.node);
+      const i = s0.indexOf('Running');
+      out.push(line(t(s0.slice(0, i)), t('Running', 'accent'), t(s0.slice(i + 7), 'dim')));
+    }
+    return out;
+  }
+
+  function catStats(ctx) {
+    const st = Object.assign({ pets: 0, feeds: 0, highfives: 0, lastFed: 0, firstSeen: 0 }, ctx && ctx.cat);
+    const now = st.now || Date.now();
+    const mood = catMood(Object.assign({}, st, { now }));
+    const MOOD_TEXT = { curious: 'curious (has never been fed)', happy: 'happy', hungry: 'hungry, try feeding it', grumpy: 'grumpy, it has been a while' };
+    const row = (k, v) => line(t(k.padEnd(15), 'accent'), t(String(v)));
+    const out = [head('cat stats'), blank(), row('mood', MOOD_TEXT[mood])];
+    if (st.lastFed) out.push(row('last fed', ago(now - st.lastFed)));
+    out.push(row('petted', st.pets), row('fed', st.feeds), row('high-fives', st.highfives));
+    if (st.firstSeen) out.push(row('friends since', new Date(st.firstSeen).toDateString().slice(4)));
+    out.push(blank(), line(t('try: ', 'dim'), ...chips(['pet', 'feed', 'play'])), line(t('(the cat remembers you in this browser)', 'dim')));
+    return out;
+  }
+
   const ALIASES = { '?': 'help', 'ls-projects': 'projects', work: 'experience', cv: 'resume', 'whoami?': 'whoami' };
   // Public commands (shown in help, Tab-completed). Easter eggs (sudo, rm, exit) stay hidden.
-  const COMMANDS = ['help', 'whoami', 'about', 'projects', 'cat', 'experience', 'skills', 'education', 'resume', 'contact', 'open', 'ls', 'neofetch', 'history', 'echo', 'date', 'theme', 'pet', 'feed', 'clear'];
+  const COMMANDS = ['help', 'whoami', 'about', 'projects', 'cat', 'experience', 'skills', 'education', 'resume', 'contact', 'open', 'ls', 'neofetch', 'history', 'echo', 'date', 'theme', 'pet', 'feed', 'play', 'git', 'kubectl', 'clear'];
 
   function normalizeFile(s) {
     return String(s).toLowerCase().replace(/^\.?\/?/, '').replace(/^projects\//, '').replace(/\/$/, '').replace(/\.md$/, '');
@@ -275,7 +392,8 @@
     const parts = raw.split(/\s+/);
     if (parts.length <= 1) return COMMANDS.filter((n) => n.startsWith(parts[0] || ''));
     const [name, arg] = parts;
-    const pool = name === 'cat' ? PROJECT_IDS : name === 'open' ? LINK_TARGETS : name === 'ls' ? ['projects'] : name === 'theme' ? THEMES : [];
+    if (name === 'kubectl') return ['kubectl get pods -n skills'].filter((x) => x.startsWith(raw.trimEnd()));
+    const pool = name === 'cat' ? PROJECT_IDS.concat('stats') : name === 'git' ? ['log', 'status'] : name === 'open' ? LINK_TARGETS : name === 'ls' ? ['projects'] : name === 'theme' ? THEMES : [];
     return pool.filter((x) => x.startsWith(arg || '')).map((x) => name + ' ' + x);
   }
 
@@ -288,6 +406,7 @@
   }
 
   P.run = run;
+  P.catMood = catMood;
   P.suggest = suggest;
   P.banner = banner;
   P.THEMES = THEMES;
