@@ -201,6 +201,39 @@ button.cmd:focus-visible::before, button.cmd:focus-visible::after { color: var(-
 .sb-windows button.active::after { content: "*"; }
 .sb-windows button:hover, .sb-windows button:focus-visible { text-decoration: underline; outline: none; }
 
+/* ---- pixel pet ---- */
+#pet {
+  position: fixed;
+  z-index: 4;
+  image-rendering: pixelated;
+  cursor: pointer;
+  filter: drop-shadow(0 0 3px var(--glow));
+  transition: opacity 0.25s;
+}
+#pet-prop {
+  position: fixed;
+  z-index: 4;
+  display: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 3px var(--glow));
+}
+.pet-fx {
+  position: fixed;
+  z-index: 4;
+  pointer-events: none;
+  color: var(--accent);
+  text-shadow: 0 0 6px var(--glow);
+  font-size: 13px;
+  white-space: nowrap;
+  animation: pet-float 1.6s ease-out forwards;
+}
+.pet-bubble { animation-name: pet-pop; }
+.pet-z { animation: pet-z 2.2s ease-out forwards; }
+@keyframes pet-float { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-28px); } }
+@keyframes pet-pop { 0% { opacity: 0; transform: translateY(4px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes pet-z { from { opacity: 0.9; transform: translate(0, 0); } to { opacity: 0; transform: translate(14px, -30px); } }
+
 /* ---- small screens ---- */
 @media (max-width: 600px) {
   html, body { font-size: 13px; }

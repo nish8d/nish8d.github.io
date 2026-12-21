@@ -54,6 +54,8 @@
     ['history', 'commands you have run'],
     ['echo <text>', 'print text'],
     ['date', 'current date'],
+    ['pet', 'pet the cat'],
+    ['feed', 'give the cat a treat'],
     ['theme <name>', 'colors: ' + THEMES.join(', ')],
     ['clear', 'clear the screen (Ctrl+L)'],
     ['help', 'this list'],
@@ -95,7 +97,7 @@
     },
 
     cat(args) {
-      if (!args.length) return [...banner(), blank(), line(t('usage: cat <project>   (try: ', 'dim'), ...chips(PROJECT_IDS.map((i) => 'cat ' + i)), t(')', 'dim'))];
+      if (!args.length) return { pet: 'meow', blocks: [...banner(), blank(), line(t('usage: cat <project>   (try: ', 'dim'), ...chips(PROJECT_IDS.map((i) => 'cat ' + i)), t(')', 'dim'))] };
       const id = normalizeFile(args[0]);
       const files = { 'about.txt': 'about', 'contact.txt': 'contact', 'skills.txt': 'skills', 'resume.pdf': 'resume' };
       if (files[id]) return handlers[files[id]]([]);
@@ -213,6 +215,14 @@
       return [line(t(new Date().toString()))];
     },
 
+    pet() {
+      return { blocks: [line(t('purrrr... the cat leans into your hand.', 'dim'))], pet: 'pet' };
+    },
+
+    feed() {
+      return { blocks: [line(t('you toss a treat. nom nom.', 'dim'))], pet: 'feed' };
+    },
+
     theme(args) {
       const name = (args[0] || '').toLowerCase();
       if (!name) return [line(t('usage: theme <name>   ', 'dim'), ...chips(THEMES.map((n) => 'theme ' + n)))];
@@ -240,7 +250,7 @@
 
   const ALIASES = { '?': 'help', 'ls-projects': 'projects', work: 'experience', cv: 'resume', 'whoami?': 'whoami' };
   // Public commands (shown in help, Tab-completed). Easter eggs (sudo, rm, exit) stay hidden.
-  const COMMANDS = ['help', 'whoami', 'about', 'projects', 'cat', 'experience', 'skills', 'education', 'resume', 'contact', 'open', 'ls', 'neofetch', 'history', 'echo', 'date', 'theme', 'clear'];
+  const COMMANDS = ['help', 'whoami', 'about', 'projects', 'cat', 'experience', 'skills', 'education', 'resume', 'contact', 'open', 'ls', 'neofetch', 'history', 'echo', 'date', 'theme', 'pet', 'feed', 'clear'];
 
   function normalizeFile(s) {
     return String(s).toLowerCase().replace(/^\.?\/?/, '').replace(/^projects\//, '').replace(/\/$/, '').replace(/\.md$/, '');

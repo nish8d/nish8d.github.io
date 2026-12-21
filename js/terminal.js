@@ -105,6 +105,7 @@
     const res = P.run(text, { history: history.slice() });
     if (res.clear) { output.textContent = ''; return; }
     if (res.theme) applyTheme(res.theme);
+    if (res.pet) window.dispatchEvent(new CustomEvent('pet:action', { detail: res.pet }));
     await printLines(res.blocks);
     if (res.blocks.length) printLine([]); // spacer after output
     if (res.open) window.open(res.open, res.open.startsWith('mailto:') ? '_self' : '_blank', 'noopener');

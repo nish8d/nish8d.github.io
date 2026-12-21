@@ -106,3 +106,12 @@ test('banner is the peeking cat', () => {
   assert.match(txt, /=+m=+m=+/); // paws over the edge
   assert.ok(b.flat().some((s) => (s.cls || '').includes('eyes'))); // eyes can blink
 });
+
+test('pet commands emit a pet action', () => {
+  assert.strictEqual(P.run('pet').pet, 'pet');
+  assert.match(textOf(P.run('pet')), /purr/i);
+  assert.strictEqual(P.run('feed').pet, 'feed');
+  assert.strictEqual(P.run('cat').pet, 'meow');
+  assert.strictEqual(P.run('cat edgeio').pet, undefined);
+  assert.deepStrictEqual(P.complete('pe'), ['pet']);
+});

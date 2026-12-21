@@ -79,6 +79,20 @@ Forjanna appear under `about` or `education`.
 - `theme` command: green (default), amber, dracula, mono; saved in localStorage.
 - Deferred to `docs/TODO.md`: `systemctl status winstream` after Winstream has a public deployment.
 
+## Pixel pet (2026-12-21)
+Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on the site changes.
+- Original one-color pixel cat (own sprite frames: walk ×2, sit, sleep), drawn in the theme's
+  `--accent` with the glow; crisp `image-rendering: pixelated`, ~48px wide.
+- Walks along the floor just above the tmux bar, **only in the gutter right of the text column**
+  (Nishad: "put the cat to the right"). Gutter too narrow (phones, small windows) → hidden.
+- `pet`/click: a pixel hand strokes its head (eyes shut), hearts, "purr". `feed`: a kibble bowl
+  appears on the side with room, the cat bobs its head eating, kibble empties, "nom!".
+- States: walk → sit → (idle 25 s, no input) sleep with `z`s; wakes on input or click.
+- Click: meow bubble + hearts. Commands `pet` (hearts, purr) and `feed` (treat); bare `cat` meows.
+- `prefers-reduced-motion`: sits still in the gutter. Separate file `js/pet.js`, listens for a
+  `pet` event the terminal dispatches; the command engine stays DOM-free.
+- Calls by Claude: no cursor-following; not shown in help's main chip row (listed in `help`).
+
 ## Left open
 - GitHub links for Edgeio and Winstream — placeholders until provided.
 - LinkedIn URL and certificates URL — placeholders until provided.
