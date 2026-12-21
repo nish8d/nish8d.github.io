@@ -306,7 +306,9 @@
     busy = false;
     await submit('whoami', true);
     // Deep link: site.com/#projects runs "projects" after the intro.
-    const hash = decodeURIComponent(location.hash.slice(1)).replace(/[-_]/g, ' ').trim();
+    // #toggle-goatcounter is GoatCounter's own switch for not counting your visits: not a command.
+    const rawHash = decodeURIComponent(location.hash.slice(1));
+    const hash = rawHash === 'toggle-goatcounter' ? '' : rawHash.replace(/[-_]/g, ' ').trim();
     if (hash) await submit(hash, true);
   })();
 })(window.Portfolio);
