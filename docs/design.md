@@ -85,6 +85,9 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   `--accent` with the glow; crisp `image-rendering: pixelated`, ~48px wide.
 - Walks along the floor just above the tmux bar, **only in the gutter right of the text column**
   (Nishad: "put the cat to the right"). Gutter too narrow (phones, small windows) → hidden.
+- Phones (≤600px) only: a fixed, always-empty 44px floor strip (`#floor`) sits above the tmux bar;
+  the cat roams it full width. Desktop/laptop layout unchanged (verified by layout metrics diff).
+  The status bar clock is hidden on phones (it overlapped `3:contact`).
 - `pet`/click: a pixel hand strokes its head (eyes shut), hearts, "purr". `feed`: a kibble bowl
   appears on the side with room, the cat bobs its head eating, kibble empties, "nom!".
 - States: walk → sit → (idle 25 s, no input) sleep with `z`s; wakes on input or click.

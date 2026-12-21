@@ -234,12 +234,27 @@ button.cmd:focus-visible::before, button.cmd:focus-visible::after { color: var(-
 @keyframes pet-pop { 0% { opacity: 0; transform: translateY(4px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes pet-z { from { opacity: 0.9; transform: translate(0, 0); } to { opacity: 0; transform: translate(14px, -30px); } }
 
+#floor { display: none; }
+
 /* ---- small screens ---- */
 @media (max-width: 600px) {
   html, body { font-size: 13px; }
-  #term { padding: 14px 12px calc(var(--bar-h) + 14px); }
+  /* Phones: reserve a fixed, always-empty floor strip above the bar for the cat. */
+  :root { --floor-h: 44px; }
+  #term { padding: 14px 12px calc(var(--bar-h) + var(--floor-h) + 8px); }
+  #floor {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--bar-h);
+    height: var(--floor-h);
+    background: var(--bg);
+    z-index: 3;
+    pointer-events: none;
+  }
   .art { display: none; }
-  .sb-host, .sb-session { display: none; }
+  .sb-host, .sb-session, .sb-right { display: none; } /* no room for the clock next to the windows */
   #statusbar { font-size: 12px; }
 }
 

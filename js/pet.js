@@ -213,10 +213,13 @@
   }
 
   // ---- where is it allowed to be? Only right of the text column. ----
+  // Phones have no gutter, so there the cat uses the reserved floor strip (#floor), full width.
+  const phone = window.matchMedia('(max-width: 600px)');
   function allowedRange() {
     const s = SCALE();
     const catW = W * s;
     const right = innerWidth - catW - 8 * s - 8; // leave room for the bowl
+    if (phone.matches) return [8 + 8 * s, right];
     const gutter = term.getBoundingClientRect().right + 12;
     if (right - gutter >= catW * 1.5) return [gutter, right];
     return null;
