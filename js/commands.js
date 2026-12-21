@@ -49,7 +49,6 @@
     return Math.floor(ms / (24 * HOUR)) + 'd ago';
   }
 
-  const MAIN = ['about', 'projects', 'experience', 'skills', 'education', 'resume', 'contact', 'help'];
   const PROJECT_IDS = Object.keys(c.projects);
   const LINK_TARGETS = ['github', 'linkedin', 'resume', 'email'].concat(PROJECT_IDS);
   const THEMES = ['green', 'amber', 'dracula', 'mono'];
@@ -83,26 +82,31 @@
     ['history', 'commands you have run'],
     ['echo <text>', 'print text'],
     ['date', 'current date'],
-    ['pet', 'pet the cat'],
-    ['feed', 'give the cat a treat'],
-    ['play', 'high-five the cat'],
-    ['cat stats', 'how the cat is doing'],
     ['git log', 'my career, as commits'],
     ['kubectl', 'my skills, as pods', 'kubectl get pods -n skills'],
     ['theme <name>', 'colors: ' + THEMES.join(', ')],
     ['clear', 'clear the screen (Ctrl+L)'],
     ['help', 'this list'],
   ];
+  // Meowch is the pixel cat. Its commands get their own section in help.
+  const HELP_MEOWCH = [
+    ['stats', 'how Meowch is doing'],
+    ['hi', 'Meowch waves back'],
+    ['pet', 'pet Meowch'],
+    ['feed', 'give Meowch a treat'],
+    ['play', 'high-five Meowch'],
+  ];
 
   const handlers = {
     help() {
-      const out = [head('Available commands'), blank()];
-      for (const [name, desc, run] of HELP) {
+      const rows = (list) => list.map(([name, desc, run]) => {
         const isCmd = !name.includes('<');
         const label = isCmd ? cmd(name, run) : t(name);
         const w = name.length + (isCmd ? 2 : 0); // chips render with [ ]
-        out.push(line(label, t(' '.repeat(Math.max(1, 18 - w)) + desc, 'dim')));
-      }
+        return line(label, t(' '.repeat(Math.max(1, 18 - w)) + desc, 'dim'));
+      });
+      const out = [head('Available commands'), blank(), ...rows(HELP)];
+      out.push(blank(), head('Meowch commands'), line(t('Say hi to Meowch - the pixel cat.', 'dim')), blank(), ...rows(HELP_MEOWCH));
       out.push(blank(), line(t('Tip: click any highlighted command, use Tab to complete, ↑/↓ for history.', 'dim')));
       return out;
     },
@@ -113,7 +117,7 @@
         line(t(c.role, 'accent')),
         line(t(c.pitch)),
         blank(),
-        line(t('try: ', 'dim'), ...chips(MAIN)),
+        line(t('try: ', 'dim'), cmd('help')),
       ];
     },
 
@@ -131,10 +135,9 @@
       return out;
     },
 
-    cat(args, ctx) {
+    cat(args) {
       if (!args.length) return { pet: 'meow', blocks: [...banner(), blank(), line(t('usage: cat <project>   (try: ', 'dim'), ...chips(PROJECT_IDS.map((i) => 'cat ' + i)), t(')', 'dim'))] };
       const id = normalizeFile(args[0]);
-      if (id === 'stats') return catStats(ctx);
       const files = { 'about.txt': 'about', 'contact.txt': 'contact', 'skills.txt': 'skills', 'resume.pdf': 'resume' };
       if (files[id]) return handlers[files[id]]([]);
       const p = c.projects[id];
@@ -254,15 +257,23 @@
     },
 
     pet() {
-      return { blocks: [line(t('purrrr... the cat leans into your hand.', 'dim'))], pet: 'pet' };
+      return { blocks: [line(t('purrrr... Meowch leans into your hand.', 'dim'))], pet: 'pet' };
     },
 
     feed() {
-      return { blocks: [line(t('you toss a treat. nom nom.', 'dim'))], pet: 'feed' };
+      return { blocks: [line(t('you toss Meowch a treat. nom nom.', 'dim'))], pet: 'feed' };
+    },
+
+    stats(args, ctx) {
+      return catStats(ctx);
+    },
+
+    hi() {
+      return { blocks: [line(t('you wave at Meowch. Meowch waves back!', 'dim'))], pet: 'wave' };
     },
 
     play() {
-      return { blocks: [line(t('you hold up your hand... the cat goes for a high-five!', 'dim'))], pet: 'play' };
+      return { blocks: [line(t('you hold up your hand... Meowch goes for a high-five!', 'dim'))], pet: 'play' };
     },
 
     git(args) {
@@ -357,17 +368,17 @@
     const mood = catMood(Object.assign({}, st, { now }));
     const MOOD_TEXT = { curious: 'curious (has never been fed)', happy: 'happy', hungry: 'hungry, try feeding it', grumpy: 'grumpy, it has been a while' };
     const row = (k, v) => line(t(k.padEnd(15), 'accent'), t(String(v)));
-    const out = [head('cat stats'), blank(), row('mood', MOOD_TEXT[mood])];
+    const out = [head("Meowch's stats"), blank(), row('mood', MOOD_TEXT[mood])];
     if (st.lastFed) out.push(row('last fed', ago(now - st.lastFed)));
     out.push(row('petted', st.pets), row('fed', st.feeds), row('high-fives', st.highfives));
     if (st.firstSeen) out.push(row('friends since', new Date(st.firstSeen).toDateString().slice(4)));
-    out.push(blank(), line(t('try: ', 'dim'), ...chips(['pet', 'feed', 'play'])), line(t('(the cat remembers you in this browser)', 'dim')));
+    out.push(blank(), line(t('try: ', 'dim'), ...chips(['pet', 'feed', 'play'])), line(t('(Meowch remembers you in this browser)', 'dim')));
     return out;
   }
 
-  const ALIASES = { '?': 'help', 'ls-projects': 'projects', work: 'experience', cv: 'resume', 'whoami?': 'whoami' };
+  const ALIASES = { meowch: 'stats', hello: 'hi', hey: 'hi', '?': 'help', 'ls-projects': 'projects', work: 'experience', cv: 'resume', 'whoami?': 'whoami' };
   // Public commands (shown in help, Tab-completed). Easter eggs (sudo, rm, exit) stay hidden.
-  const COMMANDS = ['help', 'whoami', 'about', 'projects', 'cat', 'experience', 'skills', 'education', 'resume', 'contact', 'open', 'ls', 'neofetch', 'history', 'echo', 'date', 'theme', 'pet', 'feed', 'play', 'git', 'kubectl', 'clear'];
+  const COMMANDS = ['help', 'whoami', 'about', 'projects', 'cat', 'experience', 'skills', 'education', 'resume', 'contact', 'open', 'ls', 'neofetch', 'history', 'echo', 'date', 'git', 'kubectl', 'theme', 'clear', 'stats', 'hi', 'pet', 'feed', 'play'];
 
   function normalizeFile(s) {
     return String(s).toLowerCase().replace(/^\.?\/?/, '').replace(/^projects\//, '').replace(/\/$/, '').replace(/\.md$/, '');
@@ -393,7 +404,7 @@
     if (parts.length <= 1) return COMMANDS.filter((n) => n.startsWith(parts[0] || ''));
     const [name, arg] = parts;
     if (name === 'kubectl') return ['kubectl get pods -n skills'].filter((x) => x.startsWith(raw.trimEnd()));
-    const pool = name === 'cat' ? PROJECT_IDS.concat('stats') : name === 'git' ? ['log', 'status'] : name === 'open' ? LINK_TARGETS : name === 'ls' ? ['projects'] : name === 'theme' ? THEMES : [];
+    const pool = name === 'cat' ? PROJECT_IDS : name === 'git' ? ['log', 'status'] : name === 'open' ? LINK_TARGETS : name === 'ls' ? ['projects'] : name === 'theme' ? THEMES : [];
     return pool.filter((x) => x.startsWith(arg || '')).map((x) => name + ' ' + x);
   }
 

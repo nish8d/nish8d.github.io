@@ -110,6 +110,7 @@ test('banner is the peeking cat', () => {
 test('pet commands emit a pet action', () => {
   assert.strictEqual(P.run('pet').pet, 'pet');
   assert.match(textOf(P.run('pet')), /purr/i);
+  assert.match(textOf(P.run('pet')), /Meowch/);
   assert.strictEqual(P.run('feed').pet, 'feed');
   assert.strictEqual(P.run('cat').pet, 'meow');
   assert.strictEqual(P.run('cat edgeio').pet, undefined);
@@ -182,19 +183,37 @@ test('play makes the cat high-five', () => {
   assert.match(textOf(P.run('play')), /high.five/i);
 });
 
-test('cat stats reads the stats passed in ctx', () => {
+test('stats reads the stats passed in ctx', () => {
   const now = Date.UTC(2026, 11, 21, 12);
   const stats = { pets: 5, feeds: 2, highfives: 3, lastFed: now - 2 * 3600e3, firstSeen: Date.UTC(2026, 11, 1), now };
-  const txt = textOf(P.run('cat stats', { cat: stats }));
+  const txt = textOf(P.run('stats', { cat: stats }));
+  assert.match(txt, /meowch/i);
   assert.match(txt, /petted\s+5/);
   assert.match(txt, /fed\s+2/);
   assert.match(txt, /high-fives\s+3/);
   assert.match(txt, /happy/);
   assert.match(txt, /2h ago/);
-  assert.ok(segs(P.run('cat stats', { cat: stats })).some((s) => s.type === 'cmd' && s.text === 'play'));
-  assert.strictEqual(P.run('cat stats').pet, undefined);
-  assert.match(textOf(P.run('cat stats')), /petted\s+0/); // no ctx: zeros, no crash
-  assert.deepStrictEqual(P.complete('cat s'), ['cat stats']);
+  assert.ok(segs(P.run('stats', { cat: stats })).some((s) => s.type === 'cmd' && s.text === 'play'));
+  assert.strictEqual(P.run('stats').pet, undefined);
+  assert.match(textOf(P.run('stats')), /petted\s+0/); // no ctx: zeros, no crash
+  assert.strictEqual(textOf(P.run('meowch', { cat: stats })), txt); // the name works too
+  assert.deepStrictEqual(P.complete('st'), ['stats']);
+});
+
+test('cat is only for files now', () => {
+  assert.match(textOf(P.run('cat stats')), /No such file/);
+  assert.deepStrictEqual(P.complete('cat s'), []);
+});
+
+test('help lists Meowch commands in their own section, after the rest', () => {
+  const txt = textOf(P.run('help'));
+  const lines = txt.split('\n');
+  const sec = lines.findIndex((l) => /meowch commands/i.test(l));
+  assert.ok(sec > 0, 'section header');
+  const idx = (name) => lines.findIndex((l) => l.startsWith(name + ' '));
+  for (const c of ['stats', 'pet', 'feed', 'play']) assert.ok(idx(c) > sec, c + ' under Meowch');
+  for (const c of ['whoami', 'projects', 'clear', 'help']) assert.ok(idx(c) >= 0 && idx(c) < sec, c + ' before Meowch');
+  assert.ok(!/cat stats/.test(txt));
 });
 
 test('cat mood follows time since last fed', () => {
@@ -203,4 +222,19 @@ test('cat mood follows time since last fed', () => {
   assert.strictEqual(P.catMood({ lastFed: now - 2 * h, now }), 'happy');
   assert.strictEqual(P.catMood({ lastFed: now - 30 * h, now }), 'hungry');
   assert.strictEqual(P.catMood({ lastFed: now - 4 * 24 * h, now }), 'grumpy');
+});
+
+test('whoami offers only help', () => {
+  const chipsOut = segs(P.run('whoami')).filter((s) => s.type === 'cmd').map((s) => s.text);
+  assert.deepStrictEqual(chipsOut, ['help']);
+});
+
+test('hi makes Meowch wave, listed under Meowch', () => {
+  assert.strictEqual(P.run('hi').pet, 'wave');
+  assert.strictEqual(P.run('hello').pet, 'wave');
+  assert.strictEqual(P.run('hi meowch').pet, 'wave');
+  const lines = textOf(P.run('help')).split('\n');
+  const sec = lines.findIndex((l) => /meowch commands/i.test(l));
+  assert.strictEqual(lines[sec + 1], 'Say hi to Meowch - the pixel cat.');
+  assert.ok(lines.findIndex((l) => l.startsWith('hi ')) > sec);
 });

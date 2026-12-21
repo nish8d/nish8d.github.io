@@ -89,6 +89,20 @@
       '..#.....#######.',
       '...######.#.....',
     ],
+    wave2: [ // like hi5, but the paw dipped lower: alternating the two makes a wave
+      '.........#...#..',
+      '.........##.##..',
+      '.........#####..',
+      '.........#o#o#..',
+      '.........#####.#',
+      '........######.#',
+      '........########',
+      '........#######.',
+      '.#......#######.',
+      '.#......#######.',
+      '..#.....#######.',
+      '...######.#.....',
+    ],
     sleep: [
       '................',
       '................',
@@ -128,7 +142,7 @@
   const canvas = makeCanvas('pet');
   canvas.width = W;
   canvas.height = H;
-  canvas.title = 'pet me';
+  canvas.title = 'pet Meowch';
   const g = canvas.getContext('2d');
   const prop = makeCanvas('pet-prop');
   const pg = prop.getContext('2d');
@@ -139,8 +153,9 @@
   const PET_MS = 2400;
   const FEED_MS = 3200;
   const PLAY_MS = 2200;
+  const WAVE_MS = 1900;
   const PLAY_HIT = 650; // ms until the hand meets the paw
-  const ANIM_MS = { pet: PET_MS, feed: FEED_MS, play: PLAY_MS };
+  const ANIM_MS = { pet: PET_MS, feed: FEED_MS, play: PLAY_MS, wave: WAVE_MS };
 
   // ---- memory (per browser) ----
   const KEY = 'cat';
@@ -192,6 +207,7 @@
     if (cat.mode === 'anim') {
       if (cat.anim.kind === 'pet') return 'happy';
       const t = now - cat.anim.start;
+      if (cat.anim.kind === 'wave') return t < 250 || t > WAVE_MS - 250 ? 'sit' : Math.floor((t - 250) / 220) % 2 ? 'wave2' : 'hi5';
       if (cat.anim.kind === 'play') return t < 350 ? 'sit' : t < 1500 ? 'hi5' : 'happy';
       return t > 300 && t < FEED_MS - 500 && Math.floor(t / 260) % 2 ? 'eat' : 'sit';
     }
@@ -216,7 +232,7 @@
 
   // Hand (pet) or bowl (feed) drawn on the second canvas.
   function drawProp(now) {
-    if (!cat.anim || !cat.visible) { prop.style.display = 'none'; return; }
+    if (!cat.anim || !cat.visible || cat.anim.kind === 'wave') { prop.style.display = 'none'; return; }
     const s = SCALE();
     const t = now - cat.anim.start;
     const headPx = cat.dir > 0 ? HEAD_X * s : (W - HEAD_X) * s;
@@ -296,6 +312,7 @@
       const range = allowedRange();
       if (range) cat.dir = cat.x + 8 * SCALE() <= range[1] ? 1 : -1;
     }
+    if (kind === 'wave') { cat.dir = 1; setTimeout(() => bubble('hi!'), 300); }
     if (kind === 'play') {
       cat.dir = 1; // allowedRange always leaves room on the right for the hand
       setTimeout(() => { fx('✦', 'pet-heart', 15, 1000); fx('✦', 'pet-heart', 18, 1000); }, PLAY_HIT);
@@ -314,7 +331,7 @@
     cat.until = now + 2500;
     if (kind === 'pet') bubble(mood() === 'grumpy' ? '...fine. purr' : 'purr');
     else if (kind === 'feed') { bubble('nom!'); hearts(); }
-    else hearts();
+    else if (kind === 'play') hearts();
     draw();
   }
 
@@ -334,8 +351,8 @@
     else {
       cat.mode = 'sit';
       cat.until = performance.now() + 3000;
-      bubble({ pet: 'purr', feed: 'nom!', play: 'high five!' }[kind] || 'meow!');
-      if (kind !== 'meow') hearts();
+      bubble({ pet: 'purr', feed: 'nom!', play: 'high five!', wave: 'hi!' }[kind] || 'meow!');
+      if (kind !== 'meow' && kind !== 'wave') hearts();
       draw();
     }
   }

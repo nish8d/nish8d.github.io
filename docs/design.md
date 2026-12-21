@@ -116,6 +116,13 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   In `help` it appears as a short `[kubectl]` chip (segment `run` field = command it executes).
 - **Cat memory:** `localStorage.cat = {pets, feeds, highfives, lastFed, firstSeen}`. Mood (`P.catMood`,
   pure, in commands.js): never fed = curious, fed < 24h = happy, < 72h = hungry, older = grumpy.
-  Hungry/grumpy cats say so in a bubble every 15-30 s while sitting. `cat stats` shows it all.
+  Hungry/grumpy cats say so in a bubble every 15-30 s while sitting.
+- **Meowch:** the cat's name. Its commands (`stats`, `hi`, `pet`, `feed`, `play`) sit in their own "Meowch commands"
+  section at the end of `help`. `meowch` is an alias for `stats`. `cat` is only for projects/files again,
+  so `cat stats` is no longer a thing.
 - **`play`:** high-five. The cat raises a paw (sprite `hi5`), a hand slides in from the right and taps it,
-  sparkles, then "high five!". The cat always faces right for this: `allowedRange` keeps room there.
+  sparkles, then "high five!". It's in help's Meowch section and in `stats`. The cat always faces right for this: `allowedRange` keeps room there.
+- **`hi`** (also `hello`, `hey`): Meowch waves. Alternates sprites `hi5` (paw up) and `wave2` (paw dipped)
+  every 220 ms for ~1.3 s, with a "hi!" bubble. No prop, no hearts, not counted in stats.
+- After `whoami` at startup, the only suggestion chip is `[help]`. Help's Meowch section is introduced
+  with "Say hi to Meowch - the pixel cat."
