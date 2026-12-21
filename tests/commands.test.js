@@ -185,14 +185,14 @@ test('play makes the cat high-five', () => {
 
 test('stats reads the stats passed in ctx', () => {
   const now = Date.UTC(2026, 11, 21, 12);
-  const stats = { pets: 5, feeds: 2, highfives: 3, lastFed: now - 2 * 3600e3, firstSeen: Date.UTC(2026, 11, 1), now };
+  const stats = { pets: 5, feeds: 2, highfives: 3, lastFed: now - 2 * 60e3, firstSeen: Date.UTC(2026, 11, 1), now };
   const txt = textOf(P.run('stats', { cat: stats }));
   assert.match(txt, /meowch/i);
   assert.match(txt, /petted\s+5/);
   assert.match(txt, /fed\s+2/);
   assert.match(txt, /high-fives\s+3/);
   assert.match(txt, /happy/);
-  assert.match(txt, /2h ago/);
+  assert.match(txt, /2m ago/);
   assert.ok(segs(P.run('stats', { cat: stats })).some((s) => s.type === 'cmd' && s.text === 'play'));
   assert.strictEqual(P.run('stats').pet, undefined);
   assert.match(textOf(P.run('stats')), /petted\s+0/); // no ctx: zeros, no crash
@@ -219,8 +219,11 @@ test('help lists Meowch commands in their own section, after the rest', () => {
 test('cat mood follows time since last fed', () => {
   assert.strictEqual(P.catMood({ lastFed: 0, firstSeen: 0, now: 1 }), 'curious'); // never fed
   const h = 3600e3, now = 100 * 24 * h;
-  assert.strictEqual(P.catMood({ lastFed: now - 2 * h, now }), 'happy');
-  assert.strictEqual(P.catMood({ lastFed: now - 30 * h, now }), 'hungry');
+  const min = 60e3;
+  assert.strictEqual(P.catMood({ lastFed: now - 4 * min, now }), 'happy');
+  assert.strictEqual(P.catMood({ lastFed: now - 5 * min, now }), 'hungry');
+  assert.strictEqual(P.catMood({ lastFed: now - 9 * min, now }), 'hungry');
+  assert.strictEqual(P.catMood({ lastFed: now - 10 * min, now }), 'grumpy');
   assert.strictEqual(P.catMood({ lastFed: now - 4 * 24 * h, now }), 'grumpy');
 });
 

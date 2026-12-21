@@ -35,11 +35,14 @@
 
   // The pet's mood, from how long ago it was last fed. Shared with pet.js.
   const HOUR = 3600e3;
+  const MIN = 60e3;
+  const HUNGRY_AFTER = 5 * MIN;
+  const GRUMPY_AFTER = 10 * MIN;
   function catMood(st) {
     if (!st || !st.lastFed) return 'curious';
     const since = (st.now || Date.now()) - st.lastFed;
-    if (since < 24 * HOUR) return 'happy';
-    if (since < 72 * HOUR) return 'hungry';
+    if (since < HUNGRY_AFTER) return 'happy';
+    if (since < GRUMPY_AFTER) return 'hungry';
     return 'grumpy';
   }
   function ago(ms) {

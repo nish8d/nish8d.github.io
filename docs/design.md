@@ -115,7 +115,8 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   The terminal passes `ctx.cols`; under ~60 columns only NAME and STATUS are shown so rows don't wrap.
   In `help` it appears as a short `[kubectl]` chip (segment `run` field = command it executes).
 - **Cat memory:** `localStorage.cat = {pets, feeds, highfives, lastFed, firstSeen}`. Mood (`P.catMood`,
-  pure, in commands.js): never fed = curious, fed < 24h = happy, < 72h = hungry, older = grumpy.
+  pure, in commands.js): never fed = curious, fed < 5 min = happy, < 10 min = hungry, older = grumpy
+  (`HUNGRY_AFTER` / `GRUMPY_AFTER` in commands.js).
   Hungry/grumpy cats say so in a bubble every 15-30 s while sitting.
 - **Meowch:** the cat's name. Its commands (`stats`, `hi`, `pet`, `feed`, `play`) sit in their own "Meowch commands"
   section at the end of `help`. `meowch` is an alias for `stats`. `cat` is only for projects/files again,
