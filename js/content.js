@@ -61,8 +61,7 @@
           'In production with a one-command installer; ~240 tests incl. integration tests on real Kafka.',
         ],
         link: 'https://github.com/nish8d/edgeio',
-        demo: 'https://nish8d.github.io/edgeiosim/',
-        simulation: 'https://github.com/nish8d/edgeiosim', // optional: a simulated version with its own repo
+        demo: 'https://nish8d.github.io/edgeio/',
       },
       winstream: {
         title: 'Blue Winstream — RTSP-to-RTMP Camera Relay',

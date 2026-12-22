@@ -253,12 +253,11 @@ test('winstream links to its demo and source', () => {
   assert.strictEqual(P.run('open winstream').open, 'https://github.com/nish8d/winstreamapp');
 });
 
-test('edgeio links to its demo, the real project and the simulation', () => {
-  const demo = 'https://nish8d.github.io/edgeiosim/';
+test('edgeio links to its demo and source', () => {
+  const demo = 'https://nish8d.github.io/edgeio/';
   assert.deepStrictEqual(links('cat edgeio'), [
     ['interactive demo', demo],
     ['source on GitHub', 'https://github.com/nish8d/edgeio'],
-    ['simulation source', 'https://github.com/nish8d/edgeiosim'],
   ]);
   assert.ok(links('projects').some(([, href]) => href === demo));
   assert.strictEqual(P.run('open edgeio').open, 'https://github.com/nish8d/edgeio');
