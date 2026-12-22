@@ -4,7 +4,7 @@
 - [x] Add Winstream GitHub link (`projects.winstream.link`)
 - [x] Add LinkedIn URL (`links.linkedin`)
 - [x] Add certificates URL (`certificates.link`)
-- [ ] Deploy a public instance/demo of Winstream
+- [x] Public Winstream demo: https://nish8d.github.io/winstreamapp/ (`projects.winstream.demo`)
 - [ ] Then add `systemctl status winstream` command: green `● active (running)` header with real
       uptime / CPU / RAM figures from the public deployment
 - [x] Put the site on GitHub Pages (`nish8d.github.io`)

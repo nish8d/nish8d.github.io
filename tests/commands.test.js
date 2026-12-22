@@ -241,3 +241,14 @@ test('hi makes Meowch wave, listed under Meowch', () => {
   assert.strictEqual(lines[sec + 1], 'Say hi to Meowch - the pixel cat.');
   assert.ok(lines.findIndex((l) => l.startsWith('hi ')) > sec);
 });
+
+test('winstream demo is linked; projects without a demo are unaffected', () => {
+  const url = 'https://nish8d.github.io/winstreamapp/';
+  const has = (c) => segs(P.run(c)).some((s) => s.type === 'link' && s.href === url);
+  assert.ok(has('cat winstream'));
+  assert.ok(has('projects'));
+  assert.ok(!/demo/.test(textOf(P.run('cat edgeio'))));
+  assert.strictEqual(P.run('open winstream-demo').open, url);
+  assert.strictEqual(P.run('open winstream').open, 'https://github.com/nish8d/winstreamapp');
+  assert.match(textOf(P.run('open edgeio-demo')), /unknown target/);
+});

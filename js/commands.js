@@ -53,7 +53,7 @@
   }
 
   const PROJECT_IDS = Object.keys(c.projects);
-  const LINK_TARGETS = ['github', 'linkedin', 'resume', 'email'].concat(PROJECT_IDS);
+  const LINK_TARGETS = ['github', 'linkedin', 'resume', 'email'].concat(PROJECT_IDS, PROJECT_IDS.filter((id) => c.projects[id].demo).map((id) => id + '-demo'));
   const THEMES = ['green', 'amber', 'dracula', 'mono'];
 
   // Original ASCII cat peeking over the edge, with a speech bubble. The eyes are
@@ -132,7 +132,8 @@
       const out = [head('Projects'), blank()];
       for (const id of PROJECT_IDS) {
         const p = c.projects[id];
-        out.push(line(cmd('cat ' + id), t('  ' + p.title, ''), t('  [' + p.stack + ']', 'dim')));
+        const demo = p.demo ? [t('  '), a('demo', p.demo)] : [];
+        out.push(line(cmd('cat ' + id), t('  ' + p.title, ''), t('  [' + p.stack + ']', 'dim'), ...demo));
       }
       out.push(blank(), line(t('More on GitHub: ', 'dim'), a(c.links.github.replace('https://', ''), c.links.github)));
       return out;
@@ -151,6 +152,7 @@
         blank(),
         ...p.bullets.map(bullet),
         blank(),
+        ...(p.demo ? [line(t('→ ', 'dim'), a('interactive demo', p.demo))] : []),
         line(t('→ ', 'dim'), maybeLink('source on GitHub', p.link)),
       ];
     },
@@ -206,7 +208,10 @@
       const target = normalizeFile(args[0] || '');
       const L = c.links;
       const map = { github: L.github, linkedin: L.linkedin, resume: L.resume, email: 'mailto:' + L.email };
-      PROJECT_IDS.forEach((id) => (map[id] = c.projects[id].link));
+      PROJECT_IDS.forEach((id) => {
+        map[id] = c.projects[id].link;
+        if (c.projects[id].demo) map[id + '-demo'] = c.projects[id].demo;
+      });
       if (!target) return [line(t('usage: open <target>   targets: ' + LINK_TARGETS.join(', '), 'dim'))];
       if (!(target in map)) return [line(t('open: unknown target "' + args[0] + '". targets: ' + LINK_TARGETS.join(', '), 'err'))];
       if (isTodo(map[target])) return [line(t('open: ' + target + ' link coming soon.', 'dim'))];
