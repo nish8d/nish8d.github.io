@@ -263,3 +263,14 @@ test('edgeio links to its demo and source', () => {
   assert.strictEqual(P.run('open edgeio').open, 'https://github.com/nish8d/edgeio');
   assert.strictEqual(P.run('open edgeio-demo').open, demo);
 });
+
+test('projects: the demo link never wraps, wide or narrow', () => {
+  for (const cols of [103, 80, 46]) {
+    const rows = P.run('projects', { cols }).blocks.filter((l) => l.some((s) => s.type === 'cmd'));
+    assert.strictEqual(rows.length, 2);
+    for (const l of rows) {
+      assert.ok(l.some((s) => s.text === 'demo'));
+      assert.ok(l.map((s) => s.text).join('').length + 2 <= cols, String(cols)); // +2: chip brackets
+    }
+  }
+});

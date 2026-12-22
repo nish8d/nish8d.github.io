@@ -128,14 +128,20 @@
       return [head('About'), blank(), ...c.about.map((s) => line(t(s))), blank(), line(t('see also: ', 'dim'), ...chips(['projects', 'experience']))];
     },
 
-    projects() {
+    // Title + demo, then stack below, so the demo link never wraps onto its own line.
+    // Narrow screens: chip + demo, then title, then stack.
+    projects(args, ctx) {
       const out = [head('Projects'), blank()];
+      const chipW = Math.max(...PROJECT_IDS.map((id) => ('cat ' + id).length)) + 2; // chips render with [ ]
+      const wide = ((ctx && ctx.cols) || 80) >= 80;
       for (const id of PROJECT_IDS) {
         const p = c.projects[id];
         const demo = p.demo ? [t('  '), a('demo', p.demo)] : [];
-        out.push(line(cmd('cat ' + id), t('  ' + p.title, ''), t('  [' + p.stack + ']', 'dim'), ...demo));
+        if (wide) out.push(line(cmd('cat ' + id), t(' '.repeat(chipW - ('cat ' + id).length) + p.title), ...demo));
+        else out.push(line(cmd('cat ' + id), ...demo), line(t(p.title)));
+        out.push(line(t(' '.repeat(wide ? chipW + 2 : 0) + p.stack, 'dim')), blank());
       }
-      out.push(blank(), line(t('More on GitHub: ', 'dim'), a(c.links.github.replace('https://', ''), c.links.github)));
+      out.push(line(t('More on GitHub: ', 'dim'), a(c.links.github.replace('https://', ''), c.links.github)));
       return out;
     },
 
