@@ -242,13 +242,25 @@ test('hi makes Meowch wave, listed under Meowch', () => {
   assert.ok(lines.findIndex((l) => l.startsWith('hi ')) > sec);
 });
 
-test('winstream demo is linked; projects without a demo are unaffected', () => {
-  const url = 'https://nish8d.github.io/winstreamapp/';
-  const has = (c) => segs(P.run(c)).some((s) => s.type === 'link' && s.href === url);
-  assert.ok(has('cat winstream'));
-  assert.ok(has('projects'));
-  assert.ok(!/demo/.test(textOf(P.run('cat edgeio'))));
-  assert.strictEqual(P.run('open winstream-demo').open, url);
+const links = (c) => segs(P.run(c)).filter((s) => s.type === 'link').map((s) => [s.text, s.href]);
+
+test('winstream links to its demo and source', () => {
+  assert.deepStrictEqual(links('cat winstream'), [
+    ['interactive demo', 'https://nish8d.github.io/winstreamapp/'],
+    ['source on GitHub', 'https://github.com/nish8d/winstreamapp'],
+  ]);
+  assert.strictEqual(P.run('open winstream-demo').open, 'https://nish8d.github.io/winstreamapp/');
   assert.strictEqual(P.run('open winstream').open, 'https://github.com/nish8d/winstreamapp');
-  assert.match(textOf(P.run('open edgeio-demo')), /unknown target/);
+});
+
+test('edgeio links to its demo, the real project and the simulation', () => {
+  const demo = 'https://nish8d.github.io/edgeiosim/';
+  assert.deepStrictEqual(links('cat edgeio'), [
+    ['interactive demo', demo],
+    ['source on GitHub', 'https://github.com/nish8d/edgeio'],
+    ['simulation source', 'https://github.com/nish8d/edgeiosim'],
+  ]);
+  assert.ok(links('projects').some(([, href]) => href === demo));
+  assert.strictEqual(P.run('open edgeio').open, 'https://github.com/nish8d/edgeio');
+  assert.strictEqual(P.run('open edgeio-demo').open, demo);
 });

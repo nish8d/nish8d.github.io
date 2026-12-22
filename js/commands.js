@@ -154,6 +154,7 @@
         blank(),
         ...(p.demo ? [line(t('→ ', 'dim'), a('interactive demo', p.demo))] : []),
         line(t('→ ', 'dim'), maybeLink('source on GitHub', p.link)),
+        ...(p.simulation ? [line(t('→ ', 'dim'), a('simulation source', p.simulation))] : []),
       ];
     },
 
