@@ -67,11 +67,12 @@
         period: 'Jul - Aug 2026',
         stack: 'Python · FFmpeg · Win32 API',
         bullets: [
-          'Windows service relaying RTSP feeds to RTMP 24/7 at ~1% CPU and 17 MB RAM per camera on an Intel N100.',
+          'Windows service relaying RTSP feeds to RTMP 24/7 at ~1% of a CPU core and 17 MB RAM per camera, designed for low-power Intel N100 PCs.',
           'Supervisor with jittered backoff, stall watchdog and Job Object crash containment: streams self-recover.',
-          '72-hour, 50-camera soak test (MediaMTX) with zero errors; all streams back in 33 s on average after a full outage.',
+          '~70-hour, 50-camera soak test (MediaMTX) with zero errors; all streams back in 33 s on average after a full outage.',
         ],
         link: 'https://github.com/nish8d/winstreamapp',
+        demo: 'https://nish8d.github.io/winstreamapp/', // optional: any project can have one
       },
     },
 
@@ -91,7 +92,7 @@
     // `git log`: newest first. `cmd` makes the line clickable; `ref` is the (HEAD -> main) style label.
     timeline: [
       { date: 'Sep 2026', msg: 'feat(edgeio): edge device health monitoring, Kafka -> TimescaleDB', cmd: 'cat edgeio', ref: 'HEAD -> main' },
-      { date: 'Aug 2026', msg: 'feat(winstream): RTSP-to-RTMP relay, 72h soak with zero errors', cmd: 'cat winstream' },
+      { date: 'Aug 2026', msg: 'feat(winstream): RTSP-to-RTMP relay, ~70h soak with zero errors', cmd: 'cat winstream' },
       { date: 'Jul 2026', msg: 'promote: DevOps & Data Engineer @ Blue', cmd: 'experience', ref: 'tag: v1.0' },
       { date: '2026', msg: 'merge: B.E. Computer Engineering, CGPA 8.84', cmd: 'education' },
       { date: 'Dec 2025', msg: 'join: DevOps Intern @ Blue, 50+ edge sites', cmd: 'experience' },
