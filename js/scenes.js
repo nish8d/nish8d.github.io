@@ -866,7 +866,7 @@
       }
       // speed trail: red blur and forked lightning behind the fastest cat alive
       const pos = P.catPos && P.catPos(), x = catX();
-      if (!pos || (st.trail && st.trail.length && Math.abs(st.trail[0] - x) > 40)) st.trail = [];
+      if (!pos || !st.trail || Math.abs(st.trail[0] - x) > 40) st.trail = []; // new on a theme switch, a hidden cat, or a jump
       if (!pos || reduceMotion) return;
       st.trail.unshift(x);
       st.trail.length = Math.min(st.trail.length, 11);

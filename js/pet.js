@@ -464,8 +464,15 @@
 
   canvas.addEventListener('click', (e) => { e.stopPropagation(); react(cat.mode === 'sleep' ? 'meow' : 'pet'); });
   window.addEventListener('pet:action', (e) => react(e.detail));
-  ['keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, () => (lastInput = performance.now()), true));
-  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  // Any input wakes it. A click on the cat itself is left to the handler above, which greets a sleeper differently.
+  ['keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, (e) => { if (e.target !== canvas) wake(); }, true));
+  // New theme, new costume: get up and show it off instead of sitting (or sleeping) through it.
+  function onTheme() {
+    wake();
+    if (cat.mode === 'sit') cat.until = Math.min(cat.until, performance.now() + 500);
+    draw();
+  }
+  new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // Lets a scene draw things around the cat (the circling ship, rain on the umbrella).
   P.catPos = () => (cat.visible && cat.mode !== 'away' ? { x: cat.x, dir: cat.dir, asleep: cat.mode === 'sleep' } : null);
