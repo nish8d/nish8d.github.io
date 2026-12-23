@@ -92,7 +92,7 @@
     ['git log', 'my career, as commits'],
     ['kubectl', 'my skills, as pods', 'kubectl get pods -n skills'],
     ['theme <name>', 'colors: ' + COLORS.join(', ')],
-    ['theme <scene>', 'worlds for Meowch: ' + SCENES.join(', ')],
+    ['theme <scene>', 'special themes: ' + SCENES.join(', ')],
     ['clear', 'clear the screen (Ctrl+L)'],
     ['help', 'this list'],
   ];
@@ -328,7 +328,7 @@
         name = THEME_ALIASES[joined] || joined;
       }
       const pick = (names) => chips(names.map((n) => 'theme ' + n));
-      const scenes = line(t('with a scene: ', 'dim'), ...pick(SCENES));
+      const scenes = line(t('special themes: ', 'dim'), ...pick(SCENES));
       if (!name) return [line(t('usage: theme <name>   ', 'dim'), ...pick(COLORS)), scenes];
       if (!known(name)) return [line(t('theme: unknown theme "' + args[0] + '". Try ', 'err'), ...pick(COLORS)), scenes];
       return { blocks: [line(t('theme set to ' + name, 'dim'))], theme: name };
