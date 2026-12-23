@@ -196,6 +196,54 @@
   --pet: #f0d0a6;
   --bowl: #c0392f;
 }
+[data-theme="ghibli"] {
+  --bg: #0a120e;
+  --fg: #e6f0df;
+  --accent: #8fd694;
+  --prompt: #f4d58a;
+  --bright: #ffffff;
+  --dim: #82998a;
+  --err: #ff8a7a;
+  --glow: rgba(143, 214, 148, 0.3);
+  --pet: #f0b06a;
+  --bowl: #d8433b;
+}
+[data-theme="harrypotter"] {
+  --bg: #0a0c18;
+  --fg: #ebe4d2;
+  --accent: #e8b84a;
+  --prompt: #ff8a78;
+  --bright: #ffffff;
+  --dim: #8b8a9c;
+  --err: #ff7a6b;
+  --glow: rgba(232, 184, 74, 0.35);
+  --pet: #f0c08a;
+  --bowl: #a8323a;
+}
+[data-theme="lotr"] {
+  --bg: #0c100c;
+  --fg: #ece4cc;
+  --accent: #e9c25a;
+  --prompt: #8fcf78;
+  --bright: #ffffff;
+  --dim: #8f9078;
+  --err: #ff8060;
+  --glow: rgba(233, 194, 90, 0.35);
+  --pet: #f0c89a;
+  --bowl: #8a5a34;
+}
+[data-theme="pirates"] {
+  --bg: #07131a;
+  --fg: #e4eee9;
+  --accent: #4fd0c8;
+  --prompt: #ffcf5a;
+  --bright: #ffffff;
+  --dim: #7d959c;
+  --err: #ff7d6b;
+  --glow: rgba(79, 208, 200, 0.35);
+  --pet: #f0a860;
+  --bowl: #c0392f;
+}
 
 :root {
   --font: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;

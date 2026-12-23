@@ -12,6 +12,9 @@
 - [ ] Maybe later: count which commands visitors run (GoatCounter events)
 - [ ] If the site's look changes a lot, regenerate the link-preview image `assets/og.png` (1200x630)
 
+- [ ] Retro mini game (agreed 2026-12-23): a side-scrolling level the visitor plays as Meowch, running, jumping and
+      collecting fish. Playable, not just a theme; needs a design for controls on phones and how to start and quit
+
 ## Ideas (suggested 2026-12-22, none agreed yet)
 
 Suggested start: 1, 5, 7 and 9, then 11.

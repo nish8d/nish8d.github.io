@@ -1485,7 +1485,417 @@
     },
   };
 
-  const SCENES = { dune: DUNE, christmas: CHRISTMAS, summer: SUMMER, rain: RAIN, odyssey: ODYSSEY, starwars: STARWARS, dc: DC, cyberpunk: CYBERPUNK, space: SPACE, breakingbad: BREAKINGBAD, xmen: XMEN, residentevil: RESIDENTEVIL };
+  // ==== GHIBLI ====
+  function puff(c, x, y, size) { // a big summer cloud: shaded base, bright top
+    [[0, 0, 1], [-1, 0.35, 0.75], [1, 0.3, 0.8], [-1.8, 0.7, 0.45], [1.9, 0.65, 0.5], [0.4, -0.5, 0.7]].forEach(([a, b, r]) => disc(c, x + a * size, y + b * size, R(r * size), '#c9dfe0'));
+    [[0, 0, 0.9], [-1, 0.3, 0.62], [1, 0.22, 0.68], [0.4, -0.55, 0.6]].forEach(([a, b, r]) => disc(c, x + a * size - 1, y + b * size - 1, R(r * size), '#fbfdf2'));
+  }
+  function bigTree(c, x, y, size) {
+    px(c, x - 2, y - size, 5, size, '#5b4632'); px(c, x - 2, y - size, 1, size, '#7d6244');
+    [[0, -1.7, 0.85], [-0.9, -1.25, 0.65], [0.95, -1.2, 0.7], [-0.4, -2.2, 0.55], [0.6, -2.1, 0.5]].forEach(([a, b, r]) => {
+      disc(c, x + a * size, y + b * size, R(r * size), '#2f6b46');
+      disc(c, x + a * size - 1, y + b * size - 2, R(r * size * 0.75), '#438756');
+    });
+    for (let i = 0; i < size * 5; i++) { const a = rnd(i) * TAU, d = Math.sqrt(rnd(i + 9)) * size; px(c, x + Math.cos(a) * d * 1.4, y - size * 1.7 + Math.sin(a) * d * 0.7, 2, 1, i % 2 ? '#62a566' : '#2a6040'); }
+  }
+  function spirit(c, x, base, t) { // large, round, and in no hurry
+    const top = base - 33 + R(Math.sin(t * 1.3) * 0.7), fur = '#6f7b80', dark = '#566166';
+    [-6, 5].forEach((o) => { px(c, x + o, top - 7, 1, 8, fur); px(c, x + o - 1, top - 5, 3, 5, fur); });
+    for (let y = 0; top + y < base; y++) {
+      const half = R(13 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 20) / 21, 2))));
+      px(c, x - half, top + y, half * 2 + 1, 1, fur); px(c, x + half - 1, top + y, 2, 1, dark);
+    }
+    disc(c, x, top + 22, 8, '#e4dfc6');
+    [[-5, 17], [-1, 16], [3, 17], [-3, 21], [1, 21]].forEach(([a, b]) => { px(c, x + a, top + b + 1, 1, 1, '#8a9194'); px(c, x + a + 1, top + b, 1, 1, '#8a9194'); px(c, x + a + 2, top + b + 1, 1, 1, '#8a9194'); });
+    px(c, x - 13, top + 17, 3, 9, dark); px(c, x + 11, top + 17, 3, 9, dark); // arms
+    px(c, x - 8, base - 1, 6, 1, '#454e52'); px(c, x + 3, base - 1, 6, 1, '#454e52');
+    const blink = t % 5.3 < 0.18;
+    [-6, 4].forEach((o) => { px(c, x + o, top + 5, 3, blink ? 1 : 3, blink ? dark : '#ffffff'); if (!blink) px(c, x + o + 1, top + 6, 1, 1, '#14181a'); });
+    px(c, x - 1, top + 6, 3, 1, '#23292b');
+    c.globalAlpha = 0.7; [[-1, 1], [1, 1]].forEach(([d]) => { px(c, d < 0 ? x - 14 : x + 10, top + 9, 5, 1, '#2f3638'); px(c, d < 0 ? x - 14 : x + 10, top + 11, 5, 1, '#2f3638'); }); c.globalAlpha = 1;
+    if (t % 13 > 9.5) { px(c, x - 6, top + 10, 13, 3, '#ffffff'); for (let i = -4; i < 6; i += 2) px(c, x + i, top + 10, 1, 3, '#b9c0c2'); } // the grin
+    px(c, x - 5, top - 2, 11, 2, '#5cae58'); px(c, x - 3, top - 3, 8, 1, '#7cc870'); px(c, x + 5, top - 4, 2, 2, '#3f8a48'); // leaf hat
+  }
+  function catbus(c, x, y, t) { // facing right
+    const o = '#d98a3e', d = '#a85f28', l = '#f0b468';
+    for (let i = 0; i < 6; i++) { const k = Math.sin(t * 12 + i * 1.9); px(c, x - 16 + i * 6 + k * 2, y - 4, 2, 3 + (k > 0 ? 1 : 0), d); }
+    px(c, x - 19, y - 15, 36, 11, o); px(c, x - 17, y - 17, 31, 2, o); px(c, x - 17, y - 17, 31, 1, l);
+    for (let i = 0; i < 5; i++) { px(c, x - 16 + i * 6, y - 13, 4, 4, '#fff0ac'); px(c, x - 18 + i * 6, y - 17, 1, 11, d); }
+    line(c, x - 20, y - 12, x - 27, y - 18 + Math.sin(t * 5) * 2, o, 3);
+    px(c, x + 13, y - 17, 12, 12, o); px(c, x + 14, y - 20, 3, 3, o); px(c, x + 21, y - 20, 3, 3, o);
+    px(c, x + 15, y - 14, 3, 3, '#fffbd0'); px(c, x + 21, y - 14, 3, 3, '#fffbd0'); px(c, x + 16, y - 13, 1, 1, '#3a2410'); px(c, x + 22, y - 13, 1, 1, '#3a2410');
+    px(c, x + 15, y - 9, 9, 2, '#fff8e6'); for (let i = 16; i < 24; i += 2) px(c, x + i, y - 9, 1, 2, '#c98a5a');
+    for (let k = 0; k < 14; k++) for (let i = -R(1 + k * 0.3); i <= 1 + k * 0.3; i++) if (bayer(R(x) + 26 + k, R(y) - 12 + i) < 0.4 - k * 0.025) px(c, x + 26 + k, y - 12 + i, 1, 1, '#fff6b0');
+  }
+  const GHIBLI = {
+    ground: () => (mini ? 2 : 10),
+    still(c) {
+      st.hz = mini ? 14 : G - R(clamp(h * 0.13, 22, 34));
+      sky(c, ['#4f94b4', '#7fbcc4', '#b5dcc8', '#e4ecc6'], 0, st.hz + 4);
+      if (!mini) {
+        puff(c, R(w * 0.7), R(h * 0.27), R(clamp(w * 0.1, 9, 18)));
+        puff(c, R(w * 0.36), R(h * 0.47), R(clamp(w * 0.06, 6, 11)));
+      }
+      ridge(c, (x) => st.hz - (mini ? 2 : 7) - 4 * Math.sin(x * 0.035 + 1) - Math.sin(x * 0.21), '#86b7a0');
+      ridge(c, (x) => st.hz - (mini ? 0 : 1) - 3 * Math.sin(x * 0.05 + 3.4), '#5e9b75');
+      if (!mini) bigTree(c, R(clamp(w * 0.34, 32, 82)), st.hz + 4, R(clamp(h * 0.09, 15, 24)));
+      ridge(c, (x) => st.hz + (mini ? 2 : 5) + Math.sin(x * 0.07), '#4a8a56');
+      if (!mini) for (let r = 0; r < 4; r++) for (let x = (r % 2) * 4; x < w; x += 8) { px(c, x, st.hz + 9 + r * 4, 4, 1, '#6bab62'); px(c, x + 1, st.hz + 8 + r * 4, 1, 1, '#8cc873'); } // fields
+      ridge(c, () => G - (mini ? 1 : 6), '#3b7547');
+      px(c, 0, G - (mini ? 1 : 3), w, h, '#a98f66'); px(c, 0, G - (mini ? 1 : 3), w, 1, '#c9b084'); // dirt road
+      for (let i = 0; i < w * 0.5; i++) px(c, rnd(i) * w, G - 1 + rnd(i + 40) * (h - G + 1), 2 + (i % 2), 1, i % 2 ? '#957c56' : '#bba278');
+      for (let i = 0; i < w * 0.7; i++) { const x = rnd(i + 3) * w; px(c, x, G - (mini ? 2 : 7) - (i % 2), 1, 2 + (i % 2), i % 3 ? '#4f9155' : '#74b565'); if (i % 9 === 0) px(c, x, G - (mini ? 3 : 8), 1, 1, i % 2 ? '#ffffff' : '#ffd86a'); }
+      if (mini) return;
+      st.sp = w - 17;
+      const x = st.stop = w - 38; // bus stop
+      px(c, x, G - 29, 2, 30, '#8a8f8a'); px(c, x - 2, G, 6, 2, '#6f736e');
+      disc(c, x + 1, G - 31, 5, '#c9473c'); disc(c, x + 1, G - 31, 3, '#f7f1de'); px(c, x - 1, G - 31, 5, 1, '#3a4a70');
+      px(c, x - 3, G - 23, 8, 9, '#f2ead2'); for (let i = 0; i < 3; i++) px(c, x - 2, G - 21 + i * 2, 5, 1, '#9a968a');
+    },
+    spot: () => (mini ? null : st.stop - 15), // waiting for the bus
+    move(c, t) {
+      if (!mini) {
+        for (let i = 0; i < 3; i++) { const x = ((rnd(i + 5) * w + t * (1 + i * 0.4)) % (w + 40)) - 20; c.globalAlpha = 0.7; px(c, x, h * (0.1 + i * 0.06), 16, 1, '#f2f8ec'); px(c, x + 4, h * (0.1 + i * 0.06) - 1, 8, 1, '#f2f8ec'); }
+        c.globalAlpha = 1;
+        const b = event(t, 26, 5, 19);
+        if (b >= 0) catbus(c, b * (w + 90) - 45, G - 6 - Math.abs(Math.sin(t * 7)) * 2, t);
+        spirit(c, st.sp, G - 2, t);
+      }
+      // soot sprites: out for a run with their sugar stars, shy of the cat
+      const cx = catX(), there = P.catPos && P.catPos();
+      if (!st.soot) st.soot = Array.from({ length: mini ? 4 : 6 }, (_, i) => ({ x: w * (0.25 + i * 0.09), d: i % 2 ? 1 : -1 }));
+      st.soot.forEach((q, i) => {
+        const near = there && Math.abs(q.x - cx) < 13, go = near || Math.sin(t * 0.7 + i * 1.7) > -0.2;
+        if (near) q.d = q.x < cx ? -1 : 1;
+        if (q.x < edgeW() + 3) q.d = 1; else if (q.x > w - 5) q.d = -1;
+        if (go && !reduceMotion) q.x = clamp(q.x + q.d * (near ? 1.1 : 0.45), 3, w - 4);
+        const y = G + (mini ? -1 : 1 + (i % 3)) - (go ? Math.abs(Math.sin(t * 9 + i)) * 2 : 0);
+        px(c, q.x - 1, y - 3, 3, 3, '#17191a'); px(c, q.x - 2, y - 2, 5, 1, '#17191a'); px(c, q.x, y - 4, 1, 5, '#17191a');
+        px(c, q.x - 1, y - 2, 1, 1, '#ffffff'); px(c, q.x + 1, y - 2, 1, 1, '#ffffff');
+        if (i % 2) px(c, q.x, y - 6, 2, 2, ['#ff9ab0', '#ffe27a', '#9ad8ff'][i % 3]);
+      });
+      // sunshower
+      const n = R((w * h) / (mini ? 110 : 260)), roof = G - 18;
+      for (let i = 0; i < n; i++) {
+        const y = (rnd(i) * h + t * 70) % h, x = (((rnd(i + 300) * w - y * 0.1) % w) + w) % w;
+        if (there && Math.abs(x - cx) < 9 && y > roof) continue; // dry under the leaf
+        c.globalAlpha = 0.5; px(c, x, y, 1, 3, '#f4fbff');
+      }
+      c.globalAlpha = 1;
+    },
+  };
+
+  // ==== HARRY POTTER ====
+  const OWL = [['..ww......ww..', '.wwww.ww.wwww.', '...wwwwwwww...', '.....wyyw.....', '......ww......'], ['..............', '......ww......', '..wwwwwwwwww..', '.wwwwwyywwwww.', 'ww....ww....ww']];
+  const SILVER = [['.........l.l', 'l........lll', '.lllllllllll', '..lllllll...', '.l.l...l.l..'], ['.........l.l', '.l.......lll', 'l.llllllllll', '..lllllll...', '...ll.ll....']];
+  function tower(c, x, y, ww, tall, k) {
+    const wall = '#2b2f4e', roof = '#171a33', edge = '#474d78';
+    px(c, x, y - tall, ww, tall, wall); px(c, x, y - tall, 1, tall, edge); px(c, x - 1, y - tall, ww + 2, 2, edge);
+    const peak = R(ww * 1.7);
+    for (let i = 0; i < peak; i++) { const half = ((ww / 2 + 1) * (peak - i)) / peak; px(c, x + ww / 2 - half, y - tall - i - 1, Math.max(1, R(half * 2)), 1, roof); }
+    for (let j = 4, i = 0; j < tall - 3; j += 5, i++) for (let a = 2; a < ww - 1; a += 3) if (rnd(x + i * 7 + a + k) > 0.42) { px(c, x + a, y - tall + j, 1, 2, '#ffcf6a'); st.lit.push([x + a, y - tall + j]); }
+  }
+  const HARRYPOTTER = {
+    ground: () => (mini ? 2 : 10),
+    still(c) {
+      st.hz = mini ? 14 : G - R(clamp(h * 0.12, 20, 32));
+      st.lit = [];
+      sky(c, ['#070a1e', '#101a3e', '#1e2f60', '#39508a', '#5a6fa0'], 0, st.hz + 3);
+      stars(c, mini ? 24 : R(w * h / 260), st.hz * 0.8, '#9fb0dc');
+      if (!mini) {
+        const r = R(clamp(w * 0.09, 8, 16)), mx = R(w * 0.8), my = R(h * 0.17);
+        for (let k = 3; k > 0; k--) { c.globalAlpha = 0.07; disc(c, mx, my, r + k * 4, '#dfe8ff'); }
+        c.globalAlpha = 1; disc(c, mx, my, r, '#eef0dc'); disc(c, mx + 3, my + 2, 3, '#d5d8c4'); disc(c, mx - 4, my - 3, 2, '#d5d8c4');
+      }
+      ridge(c, (x) => st.hz - (mini ? 2 : 9) - (mini ? 2 : 7) * Math.sin(x * 0.04 + 0.6) - 2 * Math.sin(x * 0.13), '#22305a');
+      if (mini) {
+        [[0.2, 5, 8], [0.235, 4, 11], [0.27, 6, 6]].forEach(([k, a, b], i) => tower(c, R(w * k), G - 1, a, b, i));
+        px(c, 0, G - 1, w, h, '#3b4158'); px(c, 0, G - 1, w, 1, '#5b6282'); return;
+      }
+      // castle on its rock
+      const cx = st.castle = R(clamp(w * 0.4, 42, 98)), by = st.hz - 4;
+      for (let i = -34; i <= 32; i++) { const top = 7 * Math.pow(Math.cos((i / 35) * 1.5), 0.5) + rnd(i + 60) * 2; px(c, cx + i, by - R(top) + 5, 1, R(top) + 4, '#191d36'); }
+      px(c, cx - 22, by - 16, 44, 15, '#2b2f4e'); px(c, cx - 22, by - 16, 44, 1, '#474d78');
+      for (let i = -22; i < 22; i += 4) px(c, cx + i, by - 18, 2, 2, '#2b2f4e'); // battlements
+      [[-27, 8, 30], [-15, 7, 41], [-5, 11, 52], [9, 6, 36], [18, 9, 28]].forEach(([a, b, d], i) => tower(c, cx + a, by, b, d, i));
+      for (let i = -19; i < 20; i += 5) { px(c, cx + i, by - 9, 2, 5, '#ffcf6a'); px(c, cx + i, by - 10, 1, 1, '#ffcf6a'); st.lit.push([cx + i, by - 9]); } // great hall
+      // lake
+      for (let y = st.hz; y < G - 3; y++) { px(c, 0, y, w, 1, y < st.hz + 5 ? '#24376a' : '#1a2850'); }
+      px(c, 0, st.hz, w, 1, '#5872a8');
+      // viaduct on the right
+      st.rail = st.hz - 13;
+      const vx = cx + 33;
+      px(c, vx, st.rail, w, 3, '#565a78'); px(c, vx, st.rail, w, 1, '#7d82a2');
+      for (let x = vx; x < w; x += 12) { px(c, x, st.rail + 3, 3, 13, '#4a4e6c'); px(c, x, st.rail + 3, 1, 13, '#6a6f90'); px(c, x + 3, st.rail + 3, 2, 1, '#4a4e6c'); px(c, x + 10, st.rail + 3, 2, 1, '#4a4e6c'); }
+      // courtyard
+      px(c, 0, G - 4, w, h, '#3b4158'); px(c, 0, G - 4, w, 1, '#6a7192');
+      for (let y = G - 1, r = 0; y < h; y += 4, r++) { px(c, 0, y, w, 1, '#2e3348'); for (let x = (r % 2) * 6; x < w; x += 12) px(c, x, y - 3, 1, 3, '#2e3348'); }
+      // school trunk with an owl cage on it
+      const x = st.trunk = w - 22;
+      px(c, x, G - 9, 17, 10, '#7a3f2c'); px(c, x, G - 9, 17, 1, '#a8603f'); px(c, x + 2, G - 9, 2, 10, '#c79a4a'); px(c, x + 13, G - 9, 2, 10, '#c79a4a'); px(c, x + 7, G - 6, 3, 2, '#e8c56a'); px(c, x, G - 5, 17, 1, '#54291c');
+      for (let i = 0; i < 9; i += 2) px(c, x + 4 + i, G - 19, 1, 9, '#c9a85a'); px(c, x + 4, G - 10, 9, 1, '#c9a85a'); px(c, x + 5, G - 20, 7, 1, '#c9a85a'); px(c, x + 8, G - 22, 1, 2, '#c9a85a');
+    },
+    move(c, t) {
+      twinkle(c, t, mini ? 5 : 18, st.hz * 0.7);
+      st.lit.forEach(([x, y], i) => { if (Math.sin(t * 0.35 + i * 2.7) > 0.86) px(c, x, y, 1, 2, '#6a5a50'); });
+      // floating candles
+      for (let i = 0; i < (mini ? 9 : clamp(R(w / 9), 10, 22)); i++) {
+        const n = mini ? 9 : clamp(R(w / 9), 10, 22), x = ((i + 0.3 + rnd(i) * 0.5) / n) * w, y = (mini ? 5 + rnd(i + 8) * 3 : h * (0.27 + rnd(i + 8) * 0.24)) + Math.sin(t * 0.8 + i * 1.9) * (mini ? 0.7 : 2.4), tall = mini ? 2 : 4 + R(rnd(i + 3) * 2);
+        c.globalAlpha = 0.14; disc(c, x, y - 2, mini ? 2 : 4, '#ffcf7a'); c.globalAlpha = 1;
+        px(c, x, y, mini ? 1 : 2, tall, '#efe6cc'); px(c, x, y - 2, 1, 2, Math.sin(t * 4 + i * 2) > 0 ? '#ffb03a' : '#ffd36a'); px(c, x, y - 1, 1, 1, '#fff6c8');
+      }
+      if (!mini) {
+        // windows shimmering on the lake
+        for (let i = 0; i < 16; i++) { const y = st.hz + 2 + rnd(i) * (G - st.hz - 9); c.globalAlpha = 0.35 + 0.3 * Math.sin(t * 1.5 + i * 2); px(c, st.castle - 24 + rnd(i + 20) * 48 + Math.sin(t + i) * 1.5, y, 3, 1, '#ffcf6a'); }
+        c.globalAlpha = 1;
+        // the school train
+        const q = event(t, 24, 9, 19), from = st.castle + 33;
+        if (q >= 0) {
+          const y = st.rail, x0 = w + 6 - q * (w - from + 66);
+          const part = (x, yy, ww, hh, col) => { const a = Math.max(R(x), from), b = R(x) + ww; if (b > a) px(c, a, yy, b - a, hh, col); };
+          part(x0, y - 5, 11, 4, '#b32f30'); part(x0 + 8, y - 8, 5, 7, '#8f2226'); part(x0 + 9, y - 7, 3, 2, '#ffdf8a'); part(x0 + 2, y - 8, 2, 3, '#22232e'); part(x0, y - 1, 13, 1, '#22232e');
+          for (let k = 0; k < 3; k++) { const x = x0 + 14 + k * 13; part(x, y - 7, 12, 6, '#8f2226'); part(x, y - 7, 12, 1, '#c9a85a'); part(x, y - 1, 12, 1, '#22232e'); for (let i = 1; i < 11; i += 3) part(x + i, y - 5, 2, 2, '#ffdf8a'); }
+          for (let i = 0; i < 9; i++) { const k = (t * 0.7 + i / 9) % 1, x = x0 + 3 + k * 20; if (x < from + 3) continue; c.globalAlpha = 0.6 * (1 - k); disc(c, x, y - 9 - k * 9, 1 + R(k * 2.5), '#dfe4f4'); }
+          c.globalAlpha = 1;
+        }
+        // owl post: the letter flutters down and waits a moment
+        const u = (t + 14) % 19;
+        if (u < 9) {
+          const ox = w + 8 - u * (w + 20) / 5, drop = u - 2.1;
+          if (u < 5) sprite(c, OWL[Math.floor(t * 6) % 2], ox - 7, h * 0.56 + Math.sin(u * 2) * 3, { w: '#f4f1e6', y: '#e8b84a' });
+          const lx = w + 8 - 2.1 * (w + 20) / 5, ly = drop < 0 ? h * 0.56 + 6 + Math.sin(u * 2) * 3 : Math.min(G - 1, h * 0.56 + 6 + drop * 15), sway = drop > 0 && ly < G - 1 ? Math.sin(drop * 3) * 4 : 0;
+          c.globalAlpha = u > 8 ? 9 - u : 1;
+          const ex = drop < 0 ? ox : lx + sway; px(c, ex - 3, ly, 7, 4, '#f3e7c6'); px(c, ex, ly + 1, 1, 2, '#b8302f'); px(c, ex - 3, ly, 7, 1, '#d9c79a');
+          c.globalAlpha = 1;
+        }
+      }
+      // light at the tip of the wand, and now and then a silver cat runs from it
+      const p = P.catPos && P.catPos();
+      if (!p || p.asleep) return;
+      const dir = p.dir, wx = catX() + dir * 11, wy = G - 6;
+      c.globalAlpha = 0.16 + 0.05 * Math.sin(t * 2); disc(c, wx, wy, 5, '#cfe6ff'); c.globalAlpha = 0.3; disc(c, wx, wy, 2, '#ffffff'); c.globalAlpha = 1;
+      for (let i = 0; i < 6; i++) { const k = (t * 0.5 + i / 6) % 1; c.globalAlpha = 1 - k; px(c, wx + Math.sin(i * 2.6 + t) * (1 + k * 5), wy - k * 9, 1, 1, i % 2 ? '#ffe9a0' : '#cfe6ff'); }
+      c.globalAlpha = 1;
+      const z = event(t, 15, 3.2, 8.5);
+      if (z < 0) { st.cast = null; return; }
+      if (!st.cast) st.cast = [wx, dir]; // where it was cast, so turning round doesn't move it
+      const [zx, zd] = st.cast, x = zx + zd * z * 70, y = wy - 3 - Math.sin(z * Math.PI) * (mini ? 4 : 16);
+      for (let i = 1; i < 14; i++) { c.globalAlpha = (1 - i / 14) * (1 - z) * 0.7; px(c, x - zd * i * 2, y + 2 + Math.sin(i * 0.9 + t * 5) * 1.5, 2, 1, '#bfe2ff'); }
+      c.globalAlpha = 0.25 * (1 - z); disc(c, x, y + 2, 7, '#bfe2ff'); c.globalAlpha = Math.min(1, (1 - z) * 1.8);
+      sprite(c, SILVER[Math.floor(t * 9) % 2], x - 6, y, { l: '#eaf6ff' }, zd < 0);
+      c.globalAlpha = 1;
+    },
+  };
+
+  // ==== LORD OF THE RINGS ====
+  const WIZARD = ['......g...', '.....gg...', '....ggg...', '...gggg...', '.gggggggg.', '...fefef..', '...wwwww..', '..ggwwwg..', '..gggwgg..', '.gggggggg.', '.gggggggg.', 'fgggggggg.', '.ff.f..f..'];
+  const door = (c, x, y, r) => { // round, green, with a brass knob in the exact middle
+    disc(c, x, y, r + 2, '#8a6a44'); disc(c, x, y, r + 1, '#5e452c'); disc(c, x, y, r, '#3f8a4a');
+    for (let i = -r + 2; i < r; i += 3) { const half = R(Math.sqrt(r * r - i * i)); px(c, x + i, y - half, 1, half * 2, '#2f6c3a'); }
+    px(c, x, y, r > 4 ? 2 : 1, r > 4 ? 2 : 1, '#ffd86a');
+  };
+  const LOTR = {
+    ground: () => (mini ? 2 : 10),
+    still(c) {
+      st.hz = mini ? 14 : G - R(clamp(h * 0.14, 24, 36));
+      sky(c, ['#16234a', '#2c4a78', '#5f7f96', '#c9ae86', '#f3c06a'], 0, st.hz + 2);
+      stars(c, mini ? 10 : 60, st.hz * 0.45, '#a9b8d8');
+      // far off: mountains, the fire mountain, and the tower
+      ridge(c, (x) => st.hz - (mini ? 2 : 8) - (mini ? 2 : 6) * Math.abs(Math.sin(x * 0.07 + 0.4)) - 3 * Math.abs(Math.sin(x * 0.17)), '#77707c');
+      st.tower = R(w * (mini ? 0.9 : 0.86));
+      if (!mini) {
+        const vx = R(w * 0.66), tall = 27;
+        for (let i = 0; i < tall; i++) { const half = 3 + i * 0.75; px(c, vx - half, st.hz - tall + i, R(half * 2), 1, i < 2 ? '#c9502e' : '#584a58'); }
+        line(c, vx, st.hz - tall + 1, vx - 3, st.hz - tall + 9, '#e0703a'); line(c, vx + 1, st.hz - tall + 1, vx + 4, st.hz - tall + 13, '#c9502e');
+        st.fire = [vx, st.hz - tall];
+      }
+      const th = mini ? 8 : 40, tx = st.tower, half = mini ? 1 : 3;
+      px(c, tx - half, st.hz - th, half * 2 + 1, th + 3, '#2f2834'); px(c, tx - half - 1, st.hz - th * 0.6, half * 2 + 3, th, '#2f2834');
+      [-1, 1].forEach((d) => px(c, tx + d * (half + (mini ? 0 : 1)), st.hz - th - (mini ? 2 : 8), 1, mini ? 3 : 9, '#2f2834')); // horns either side of the eye
+      ridge(c, (x) => st.hz + 1 - (mini ? 0 : 3) * Math.sin(x * 0.045 + 2), '#5f8a52');
+      st.path = (x) => st.hz + (mini ? 1 : 5) - (mini ? 0.5 : 2.5) * Math.sin(x * 0.06);
+      ridge(c, st.path, '#4b7a44');
+      if (mini) {
+        const dx = R(w * 0.24); for (let i = -20; i <= 20; i++) px(c, dx + i, G - 1 - R(13 * Math.cos((i / 20) * 1.5)), 1, 16, '#5a9a48');
+        door(c, dx, G - 5, 3); px(c, dx - 10, G - 6, 3, 3, '#ffd86a'); px(c, dx + 8, G - 6, 3, 3, '#ffd86a');
+        ridge(c, () => G - 1, '#447a3a'); return;
+      }
+      // the hill, and the home in it
+      const x = st.home = R(clamp(w * 0.36, 40, 84)), by = G - 4;
+      for (let i = -48; i <= 48; i++) { const top = R(35 * Math.pow(Math.cos((i / 48) * 1.52), 0.75)); px(c, x + i, by - top, 1, top + 2, '#5a9a48'); px(c, x + i, by - top, 1, 2, '#83c060'); }
+      for (let i = 0; i < 90; i++) { const a = (rnd(i) - 0.5) * 80, top = 35 * Math.pow(Math.cos((a / 48) * 1.52), 0.75); px(c, x + a, by - rnd(i + 7) * (top - 3), 1, 2, i % 2 ? '#4a8640' : '#70ae52'); }
+      // oak on top
+      px(c, x + 12, by - 45, 3, 14, '#5b4632'); [[13, -51, 7], [7, -47, 5], [20, -47, 5]].forEach(([a, b, r]) => { disc(c, x + a, by + b, r, '#3a6e3a'); disc(c, x + a - 1, by + b - 1, r - 2, '#55904a'); });
+      st.chimney = [x - 14, by - 36]; px(c, x - 16, by - 36, 5, 7, '#8a6a54'); px(c, x - 17, by - 37, 7, 1, '#a88468');
+      door(c, x, by - 10, 8);
+      px(c, x - 8, by, 17, 1, '#c9b08a'); px(c, x - 10, by + 1, 21, 1, '#a89070');
+      [-20, 20].forEach((o) => { disc(c, x + o, by - 9, 5, '#8a6a44'); disc(c, x + o, by - 9, 4, '#ffd27a'); px(c, x + o, by - 13, 1, 9, '#8a6a44'); px(c, x + o - 4, by - 9, 9, 1, '#8a6a44'); });
+      ridge(c, (q) => G - 3 + Math.sin(q * 0.08) * 0.7, '#447a3a');
+      for (let y = by + 2; y < h; y++) { const k = y - by; px(c, x - 5 - k * 0.8 + Math.sin(k * 0.5) * 2, y, 10 + R(k * 1.6), 1, k % 3 ? '#b39a72' : '#a08862'); }
+      for (let i = 0; i < w * 0.6; i++) { const q = rnd(i + 2) * w; if (Math.abs(q - x) < 15) continue; px(c, q, G - 3 + rnd(i + 60) * 12, 1, 2, i % 2 ? '#5f9a4c' : '#36672f'); }
+      for (let i = 0; i < 22; i++) { const o = (i % 2 ? 1 : -1) * (12 + rnd(i) * 18); px(c, x + o, by - 1 - R(rnd(i + 4) * 2), 1, 1, ['#ff8a9a', '#ffe27a', '#ffffff', '#c79aff'][i % 4]); px(c, x + o, by, 1, 2, '#3a7a3a'); }
+      for (let q = x + 34; q < w; q += 6) { px(c, q, G - 9, 2, 8, '#8a6a44'); px(c, q, G - 9, 1, 8, '#ab8a5e'); } px(c, x + 32, G - 7, w, 1, '#8a6a44'); // fence
+      px(c, w - 12, G - 14, 2, 14, '#6a4e34'); px(c, w - 18, G - 17, 14, 5, '#a88458'); px(c, w - 16, G - 15, 9, 1, '#5e452c'); // sign
+    },
+    spot: () => (mini ? null : st.home + 24),
+    move(c, t) {
+      // the Eye: always seems to know where Meowch is
+      const tx = st.tower, ey = st.hz - (mini ? 10 : 45), look = clamp(R((catX() - tx) / (w * 0.35)), -2, 1);
+      c.globalAlpha = 0.16 + 0.06 * Math.sin(t * 1.7); disc(c, tx, ey, mini ? 3 : 9, '#ff6a2a'); c.globalAlpha = 1;
+      if (mini) { px(c, tx - 1, ey, 3, 1, '#ffb03a'); px(c, tx, ey, 1, 1, '#2a0a08'); }
+      else { px(c, tx - 3, ey, 7, 1, '#ff7a2a'); px(c, tx - 2, ey - 1, 5, 3, '#ff9a3a'); px(c, tx - 1, ey - 2, 3, 5, '#ffc24a'); px(c, tx + (look < 0 ? -1 : look), ey - 2, 1, 5, '#2a0a08'); }
+      if (!mini) {
+        const [vx, vy] = st.fire; // smoke lit from below
+        for (let i = 0; i < 9; i++) { const k = (t * 0.07 + i / 9) % 1; c.globalAlpha = 0.5 * (1 - k); disc(c, vx - k * 13 + Math.sin(i * 2 + t * 0.4) * 2, vy - 2 - k * 26, 2 + R(k * 4), k < 0.2 ? '#d9683a' : '#4a4250'); }
+        c.globalAlpha = 1;
+        // smoke rings from the chimney
+        const [sx, sy] = st.chimney;
+        for (let i = 0; i < 4; i++) { const k = (t * 0.11 + i / 4) % 1, r = 1 + k * 5; c.globalAlpha = 0.8 * (1 - k); for (let a = 0; a < 16; a++) px(c, sx + Math.cos(a / 16 * TAU) * r + k * 7, sy - 4 - k * 30 + Math.sin(a / 16 * TAU) * r * 0.45, 1, 1, '#eae6dc'); }
+        c.globalAlpha = 1;
+        // party fireworks
+        for (let j = 0; j < 2; j++) {
+          const f = event(t, 13, 3, 11 + j * 1.6), fx = w * (0.38 + j * 0.24), fy = h * (0.2 + j * 0.1), cols = [['#ffd86a', '#ff9a5a'], ['#9ae0a0', '#e8ffd0']][j];
+          if (f < 0) continue;
+          if (f < 0.3) { const k = f / 0.3; for (let i = 0; i < 6; i++) { c.globalAlpha = 1 - i / 6; px(c, fx, st.hz - 38 + (fy - st.hz + 38) * k + i * 2, 1, 2, '#ffe9a0'); } }
+          else { const k = (f - 0.3) / 0.7, r = 20 * (1 - Math.pow(1 - k, 3)); c.globalAlpha = 1 - k; for (let i = 0; i < 40; i++) { const a = (i / 40) * TAU, q = r * (i % 2 ? 1 : 0.6); px(c, fx + Math.cos(a) * q, fy + Math.sin(a) * q + k * k * 7, 1, 1 + (i % 2), cols[i % 2]); } }
+          c.globalAlpha = 1;
+        }
+      }
+      // nine walkers, on their way
+      const pal = ['#5a4a3a', '#3f5a3a', '#6a5a44', '#4a4a5a', '#7a4a3a', '#8a8a92', '#3a4a3a', '#6a4a2a', '#4a3a3a'], tall = [3, 3, 3, 3, 5, 6, 5, 3, 5];
+      const lead = ((t * 1.5 + w * 0.75) % (w + 50)) - 5;
+      tall.forEach((k, i) => { const x = lead - i * 4, y = st.path(x) + 1, z = mini ? Math.min(k, 3) : k; if (x < 0 || (!mini && Math.abs(x - st.home) < 47 && y > G - 4 - 35 * Math.pow(Math.cos(((x - st.home) / 48) * 1.52), 0.75))) return; px(c, x, y - z - (Math.floor(t * 3 + i) % 2 && !mini ? 1 : 0), 2, z, pal[i]); px(c, x, y - z - 1, i === 5 ? 1 : 2, 1, i === 5 ? '#b9b9c2' : '#e0b890'); });
+      // the wizard keeps Meowch company
+      const step = follow(16, 0.6);
+      if (st.pal != null) {
+        const x = R(st.pal), walking = Math.abs(step) > 0.15, flip = walking ? step < 0 : st.pal > catX(), y = G - WIZARD.length - (walking && Math.floor(t * 6) % 2 ? 1 : 0);
+        sprite(c, WIZARD, x - 5, y, { g: '#8e939e', f: '#e9e4da', e: '#2f5a8a', w: '#ffffff' }, flip);
+        const sx = x + (flip ? -6 : 5);
+        px(c, sx, y + 2, 1, WIZARD.length - 2, '#7a5a3a'); c.globalAlpha = 0.25 + 0.1 * Math.sin(t * 2); disc(c, sx, y + 1, 3, '#dff0ff'); c.globalAlpha = 1; px(c, sx, y, 1, 2, '#ffffff');
+      }
+      for (let i = 0; i < (mini ? 5 : 12); i++) { // fireflies
+        const a = Math.sin(t * 0.9 + i * 2.1); if (a < 0) continue;
+        c.globalAlpha = a; px(c, rnd(i) * w + Math.sin(t * 0.5 + i) * 6, G - 4 - rnd(i + 6) * (mini ? 9 : 26) + Math.cos(t * 0.7 + i) * 3, 1, 1, '#fff2a0');
+      }
+      c.globalAlpha = 1;
+    },
+  };
+
+  // ==== PIRATES ====
+  const PARROT = [['...rr.', '..rrwk', 'bb.rr.', '.bgrr.', '..grr.', '.t....', 't.....'], ['...rr.', '..rrwk', '..rrr.', '.ggrr.', 'bbrr..', '.t....', 't.....']];
+  const SKULL = ['w...w', 'wwwww', 'wkwkw', 'wwwww', '.w.w.'];
+  const PIRATES = {
+    ground: () => (mini ? 3 : 10),
+    still(c) {
+      st.hz = mini ? 9 : G - R(clamp(h * 0.17, 30, 46));
+      sky(c, ['#2a86b8', '#58b0d0', '#9ad6da', '#dff0d0'], 0, h);
+      // the deck and rigging go on a layer of their own: the sea rolls behind them
+      st.deck = document.createElement('canvas'); st.deck.width = w; st.deck.height = h;
+      const d = st.deck.getContext('2d');
+      const railY = G - (mini ? 5 : 12);
+      if (!mini) {
+        const m = st.mast = R(clamp(w * 0.36, 38, 86)), top = 12, half = R(clamp(w * 0.21, 22, 42)), y0 = R(h * 0.24), y1 = R(h * 0.53);
+        [-1, 1].forEach((k) => { for (let i = 0; i < 3; i++) line(d, m, y0 - 8, m + k * (17 + i * 6), railY, '#4a3626'); for (let y = y1 + 6; y < railY; y += 6) { const u = (y - y0 + 8) / (railY - y0 + 8); line(d, m + k * 17 * u, y, m + k * 29 * u, y, '#4a3626'); } }); // ratlines
+        px(d, m - 2, top, 5, h, '#6e4a2c'); px(d, m - 2, top, 1, h, '#946a42'); px(d, m + 2, top, 1, h, '#4c321e');
+        for (let y = y0; y < y1; y++) { // a full sail
+          const u = (y - y0) / (y1 - y0), belly = Math.sin(u * Math.PI) * 4, ww = half - 3 + belly;
+          px(d, m - ww, y, R(ww * 2), 1, Math.floor(u * 7) % 2 ? '#e6d8b8' : '#f4ead0'); px(d, m + ww - 5, y, 5, 1, '#cdbd98');
+        }
+        for (let i = -half + 6; i < half; i += 11) px(d, m + i, y0, 1, y1 - y0, '#d5c6a2');
+        px(d, m + half - 18, y1 - 13, 7, 6, '#c9a87a'); // patch
+        [y0 - 2, y1].forEach((y) => { px(d, m - half - 2, y, half * 2 + 5, 2, '#6e4a2c'); px(d, m - half - 2, y, half * 2 + 5, 1, '#946a42'); });
+        // the ship's mark on the sail
+        const q = R(clamp(h * 0.012, 2, 3)), sx = m - R(2.5 * q), sy = R((y0 + y1) / 2 - 3 * q);
+        SKULL.forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === 'w') px(d, sx + i * q, sy + j * q, q, q, '#3a3136'); });
+        line(d, m - 4 * q, sy + 6 * q, m + 4 * q, sy + 8 * q, '#3a3136', q - 1); line(d, m + 4 * q, sy + 6 * q, m - 4 * q, sy + 8 * q, '#3a3136', q - 1);
+        px(d, m - 6, top + 10, 13, 2, '#946a42'); px(d, m - 5, top + 5, 11, 5, '#6e4a2c'); // crow's nest
+        // map, pinned to the mast
+        px(d, m - 6, G - 21, 13, 9, '#efdcae'); px(d, m - 6, G - 21, 13, 1, '#d1b87e'); [[-4, -15], [-2, -16], [0, -17], [2, -16]].forEach(([a, b]) => px(d, m + a, G + b, 1, 1, '#8a6a44')); px(d, m + 3, G - 18, 1, 1, '#c9302e'); px(d, m + 5, G - 18, 1, 1, '#c9302e'); px(d, m + 4, G - 17, 1, 1, '#c9302e'); px(d, m + 3, G - 16, 1, 1, '#c9302e'); px(d, m + 5, G - 16, 1, 1, '#c9302e');
+      }
+      px(d, 0, railY, w, 2, '#9a6a3e'); px(d, 0, railY, w, 1, '#c08c56'); // rail
+      for (let x = 3; x < w; x += mini ? 9 : 8) { px(d, x, railY + 2, 2, 7, '#7e5532'); px(d, x, railY + 2, 1, 7, '#a87648'); }
+      const y0 = G - (mini ? 2 : 4);
+      px(d, 0, y0, w, h, '#8a5e38'); px(d, 0, y0, w, 1, '#b5834e');
+      for (let y = y0 + 3, r = 0; y < h; y += 4, r++) { px(d, 0, y, w, 1, '#6a4527'); for (let x = 8 + ((r * 17) % 30); x < w; x += 34) px(d, x, y - 3, 1, 3, '#6a4527'); }
+      if (mini) return;
+      // treasure
+      const x = st.chest = w - 21;
+      px(d, x, G - 8, 17, 9, '#6e3f24'); px(d, x, G - 8, 17, 1, '#d9a83a'); px(d, x, G - 4, 17, 1, '#4c2a18'); px(d, x + 7, G - 6, 3, 3, '#ffd35a'); px(d, x + 1, G - 8, 1, 9, '#d9a83a'); px(d, x + 15, G - 8, 1, 9, '#d9a83a');
+      px(d, x, G - 17, 17, 6, '#4c2a18'); px(d, x, G - 18, 17, 2, '#8a5230'); px(d, x, G - 18, 1, 7, '#d9a83a'); px(d, x + 16, G - 18, 1, 7, '#d9a83a');
+      for (let i = 0; i < 15; i++) { const hh = R(3 * Math.sin(((i + 1) / 16) * Math.PI) + rnd(i)); px(d, x + 1 + i, G - 8 - hh, 1, hh, i % 3 ? '#ffd35a' : '#e8a52e'); }
+      px(d, x + 4, G - 12, 2, 2, '#e0483f'); px(d, x + 11, G - 11, 2, 2, '#4fc3d9');
+      st.wheel = [R((st.mast + st.chest) / 2) + 6, G - 12];
+      px(d, st.wheel[0] - 1, G - 12, 3, 12, '#5c3c22'); px(d, st.wheel[0] - 3, G - 1, 7, 2, '#5c3c22');
+    },
+    move(c, t) {
+      const roll = Math.sin(t * 0.65) * (mini ? 0.01 : 0.035), heave = Math.sin(t * 0.9 + 1) * (mini ? 0.7 : 2);
+      const sea = (x) => R(st.hz + heave + (x - w / 2) * roll);
+      if (!mini) {
+        const sx = w * 0.84, sy = h * 0.14;
+        for (let k = 3; k > 0; k--) { c.globalAlpha = 0.14; disc(c, sx, sy, 7 + k * 4, '#fff6c8'); } c.globalAlpha = 1; disc(c, sx, sy, 7, '#fff8d8');
+        for (let i = 0; i < 4; i++) { const x = ((rnd(i + 31) * (w + 50) + t * (1.2 + i * 0.4)) % (w + 50)) - 25, y = h * (0.1 + rnd(i + 5) * 0.4); disc(c, x, y, 4, '#f4fbf4'); disc(c, x + 6, y + 1, 3, '#f4fbf4'); disc(c, x - 6, y + 1, 3, '#f4fbf4'); px(c, x - 9, y + 3, 19, 2, '#d2ebea'); }
+        for (let i = 0; i < 3; i++) { const a = t * 0.4 + i * 2, x = w * 0.75 + Math.cos(a) * 16, y = h * 0.36 + Math.sin(a * 1.3) * 9, f = Math.sin(t * 5 + i) > 0 ? 1 : 0; px(c, x - 3, y - f, 3, 1, '#ffffff'); px(c, x + 1, y - f, 3, 1, '#ffffff'); px(c, x, y, 1, 1, '#6a7a84'); }
+        // skull island
+        const ix = R(w * 0.78), y = sea(ix) + 1;
+        for (let i = -22; i <= 22; i++) { const top = R(3 + 3 * Math.cos((i / 22) * 1.5)); px(c, ix + i, y - top, 1, top + 3, '#e9d6a0'); }
+        disc(c, ix, y - 13, 9, '#7f8a80'); disc(c, ix - 1, y - 14, 7, '#9aa598'); px(c, ix - 5, y - 6, 11, 5, '#8c978b');
+        [[-9, -23], [5, -23]].forEach(([a, b]) => { px(c, ix + a + 1, y + b, 3, 6, '#7f8a80'); }); // it has ears
+        px(c, ix - 5, y - 15, 3, 4, '#23302f'); px(c, ix + 2, y - 15, 3, 4, '#23302f'); px(c, ix - 1, y - 9, 2, 1, '#23302f'); for (let i = -4; i < 5; i += 2) px(c, ix + i, y - 5, 1, 4, '#3c4a48');
+        [[-17, 14], [15, 11]].forEach(([a, tall]) => { line(c, ix + a, y - 4, ix + a + 2, y - 4 - tall, '#8a6238', 1); for (let k = 0; k < 6; k++) { const an = Math.PI + (k / 5) * Math.PI; line(c, ix + a + 2, y - 4 - tall, ix + a + 2 + Math.cos(an) * 6, y - 3 - tall + Math.sin(an) * 3 + Math.sin(t + k) * 0.6 + 2, k % 2 ? '#3f9a50' : '#2f7f42'); } });
+      }
+      { // another ship, keeping its distance
+        const x = ((t * 1.1 + w * 0.42) % (w + 40)) - 20, y = sea(x) + 1, k = mini ? 0 : 3;
+        px(c, x - 7, y - 3, 15, 3, '#4a3426'); px(c, x - 9, y - 4, 4, 2, '#4a3426'); px(c, x + 7, y - 4, 4, 1, '#4a3426');
+        [-4, 2].forEach((o) => { px(c, x + o + 1, y - 9 - k, 1, 7 + k, '#4a3426'); px(c, x + o - 1, y - 8 - k, 5, 4 + k, '#33303a'); });
+        px(c, x + 3, y - 11 - k, 3, 1, '#c9302e');
+      }
+      // the sea, tilting because the ship does
+      for (let x = 0; x < w; x++) {
+        const y = sea(x);
+        px(c, x, y, 1, h - y, '#3fb0b4'); px(c, x, y, 1, 1, '#c9f0e4');
+        if (mini) { px(c, x, y + 3, 1, h, '#2388a0'); continue; }
+        px(c, x, y + 8 + R(Math.sin(x * 0.12 + t * 0.9) * 1.5), 1, h, '#2795a6'); px(c, x, y + 19 + R(Math.sin(x * 0.09 - t * 1.1) * 2.2), 1, h, '#1b7792');
+      }
+      for (let i = 0; i < w * 0.3; i++) { const x = (rnd(i) * w + t * (1 + rnd(i + 3) * 2)) % w; c.globalAlpha = 0.45 + 0.4 * Math.sin(t * 1.7 + i * 2); px(c, x, sea(x) + 2 + rnd(i + 11) * (mini ? 5 : 32), 2 + (i % 3), 1, '#bdeee2'); }
+      c.globalAlpha = 1;
+      // something with tentacles, just curious
+      const z = event(t, 20, 7, 14.5);
+      if (z >= 0) {
+        const up = Math.sin(z * Math.PI), base = G - (mini ? 3 : 8), len = mini ? 13 : 38;
+        [[mini ? 0.55 : 0.56, 1, 0], [mini ? 0.63 : 0.7, 0.62, 2]].forEach(([k, size, ph]) => {
+          const n = R(len * size);
+          for (let i = 0; i < n; i++) {
+            const y = base - i + (1 - up) * (n + 4), v = i / n, x = w * k + Math.sin(i * (mini ? 0.35 : 0.15) + t * 1.8 + ph) * v * (mini ? 2.5 : 8), half = R((mini ? 1.4 : 3.6) * (1 - v * 0.85));
+            px(c, x - half, y, half * 2 + 1, 1, '#a8477a'); px(c, x - half, y, 1, 1, '#d0709a'); if (i % 3 === 0 && half > 0) px(c, x + half - 1, y, 1, 1, '#ffc6d4');
+          }
+        });
+      }
+      c.drawImage(st.deck, 0, 0);
+      const cx = catX(), there = P.catPos && P.catPos();
+      if (!mini) {
+        // flag
+        const fx = st.mast + 3;
+        for (let i = 0; i < 19; i++) px(c, fx + i, 13 + R(Math.sin(i * 0.5 - t * 4) * i * 0.09), 1, 11, '#1b1a22');
+        sprite(c, SKULL, fx + 6, 16 + R(Math.sin(4 - t * 4) * 0.7), { w: '#ffffff' });
+        // wheel, answering the roll
+        const [wx, wy] = st.wheel, a0 = Math.sin(t * 0.65 + 0.6) * 0.9;
+        for (let i = 0; i < 28; i++) { const a = (i / 28) * TAU; px(c, wx + Math.cos(a) * 6, wy + Math.sin(a) * 6, 2, 2, '#a5713f'); }
+        for (let i = 0; i < 8; i++) { const a = a0 + (i / 8) * TAU; line(c, wx, wy, wx + Math.cos(a) * 9, wy + Math.sin(a) * 9, i ? '#7a4e2a' : '#d9a83a'); }
+        disc(c, wx, wy, 1, '#d9a83a');
+        for (let i = 0; i < 3; i++) if (Math.sin(t * 2 + i * 2.2) > 0.8) { const x = st.chest + 3 + i * 5, y = G - 11 + (i % 2); px(c, x - 1, y, 3, 1, '#fffbe0'); px(c, x, y - 1, 1, 3, '#fffbe0'); }
+      }
+      // parrot: flaps after Meowch, settles on the rail
+      const step = follow(14, 0.8);
+      if (st.pal != null && there) {
+        const flying = Math.abs(step) > 0.12;
+        st.up = clamp((st.up || 0) + (flying ? 0.12 : -0.1), 0, 1);
+        const flip = flying ? step < 0 : st.pal > cx, perch = G - (mini ? 5 : 12), y = perch - 5 - st.up * (mini ? 2 : 9) + (flying ? Math.sin(t * 6) * 1.3 : 0);
+        sprite(c, PARROT[flying && Math.floor(t * 10) % 2 ? 0 : 1], st.pal - 3, y, { r: '#e23b36', w: '#ffffff', k: '#2a2a2a', g: '#f4c33a', b: '#2f7fe0', t: '#2f7fe0' }, flip);
+      }
+    },
+  };
+
+  const SCENES = { dune: DUNE, christmas: CHRISTMAS, summer: SUMMER, rain: RAIN, odyssey: ODYSSEY, starwars: STARWARS, dc: DC, cyberpunk: CYBERPUNK, space: SPACE, breakingbad: BREAKINGBAD, xmen: XMEN, residentevil: RESIDENTEVIL, ghibli: GHIBLI, harrypotter: HARRYPOTTER, lotr: LOTR, pirates: PIRATES };
 
   // ==== COSTUMES ====
   // Where the head is in each cat pose: x/y of the left ear tip, then the face's left edge and eye row.
@@ -1647,6 +2057,57 @@
     px(c, 14, 7, 3, 2, '#3a3f48'); px(c, 17, 7, 1, 2, '#fff3c4'); // flashlight
   };
 
+  WEAR.ghibli = (c, head, pose) => {
+    const top = mini ? -5 : -7; // a leaf makes a fine umbrella
+    px(c, 8, top + 3, 1, (pose === 'sleep' ? 9 : 7) - top - 3, '#4c8a3e');
+    [2, 5, 8, 9].forEach((half, i) => { for (let x = -half; x <= half; x++) px(c, 8 + x, top + i, 1, 1, x === 0 || Math.abs(x) === i * 2 + 1 ? '#b4e07c' : i < 2 ? '#74c25c' : '#58a84c'); });
+    [-9, -8, -4, 0, 5, 9].forEach((x) => px(c, 8 + x, top + 4, 1, 1, '#438a40'));
+    px(c, 7, top - 1, 2, 1, '#8ed46c');
+  };
+  WEAR.harrypotter = (c, [hx, hy, fx, ey], pose, rows, blink) => {
+    suit(c, ey, pose, rows, (x, y) => {
+      if (y === ey + 2 && pose !== 'stretch') return x % 3 ? '#a82c34' : '#f0bc3e'; // scarf
+      return (WALKING[pose] ? y === 9 : x === 8 && y > 6) ? '#8a2630' : '#23232f'; // robe with a red lining
+    });
+    if (WALKING[pose]) { px(c, 9, 7, 1, 2, '#a82c34'); px(c, 9, 9, 1, 1, '#f0bc3e'); }
+    // round glasses, and the scar
+    [fx, fx + 2, fx + 4].forEach((x) => px(c, x, ey, 1, 1, '#17171f'));
+    if (!blink && pose !== 'sleep' && pose !== 'happy') { px(c, fx + 1, ey, 1, 1, '#7fe0a0'); px(c, fx + 3, ey, 1, 1, '#7fe0a0'); }
+    px(c, hx + 2, hy + 1, 1, 1, '#d8433b');
+    if (pose === 'sleep' || pose === 'stretch') return;
+    line(c, 14, 8, 17, 6, '#8a5a34'); px(c, 18, 5, 1, 1, '#ffffff'); // wand
+  };
+  WEAR.lotr = (c, [hx, hy, fx, ey], pose, rows) => {
+    suit(c, ey, pose, rows, (x, y) => {
+      const front = WALKING[pose] ? x > 9 : x > 9 && x < 13;
+      if (y === ey + 2) return '#3f7f86';
+      return front && y < 10 ? (y === ey + 3 ? '#e8dcc0' : '#d0a04a') : (x + y) % 5 === 0 ? '#9a5348' : '#7d3f3a'; // jacket over a waistcoat
+    });
+    // curls
+    [[0, 1], [1, 0], [2, 1], [3, 0], [4, 1]].forEach(([a, b]) => px(c, hx + a, hy + b, 1, 1, a % 2 ? '#8a5630' : '#6e4224'));
+    px(c, hx, hy + 1, 5, 1, '#6e4224'); px(c, hx + 1, hy + 1, 1, 1, '#9a653a'); px(c, hx - 1, hy + 2, 1, 2, '#6e4224');
+    if (pose === 'sleep' || pose === 'stretch') return;
+    px(c, fx + 2, ey + 3, 1, 1, '#fff0a0'); px(c, fx + 1, ey + 3, 1, 1, '#ffc83a'); if (ey < 8) px(c, fx + 2, ey + 4, 1, 1, '#ffc83a'); // the ring, on its chain
+    px(c, fx + 1, ey + 2, 1, 1, '#d5dbe0');
+  };
+  WEAR.pirates = (c, [hx, hy, fx, ey], pose, rows) => {
+    suit(c, ey, pose, rows, (x, y) => {
+      if (WALKING[pose] ? y > 9 : y === 11 && x > 8) return '#2a2024'; // boots
+      if (y === ey + 2) return '#f4ecd8'; // collar
+      if (WALKING[pose] ? y === 9 : y === 9 && pose !== 'sleep') return '#e0a83a'; // sash
+      return !WALKING[pose] && x === fx + 1 && pose !== 'sleep' && pose !== 'stretch' ? '#ffd35a' : (x + y * 2) % 7 === 0 ? '#8f2430' : '#b22f3a';
+    });
+    // tricorn with gold trim
+    px(c, hx - 2, hy + 1, 9, 1, '#e0b03a'); px(c, hx - 2, hy, 9, 1, '#231f28'); px(c, hx - 2, hy - 1, 2, 1, '#231f28'); px(c, hx + 5, hy - 1, 2, 1, '#231f28');
+    px(c, hx, hy - 2, 5, 2, '#2f2a36'); px(c, hx + 1, hy - 3, 3, 1, '#2f2a36'); px(c, hx + 2, hy - 1, 1, 1, '#ffffff');
+    px(c, hx + 6, hy - 3, 1, 3, '#e2483f'); px(c, hx + 7, hy - 4, 1, 2, '#ff7a6a'); // feather
+    px(c, fx + 3, ey, 2, 1, '#17131a'); if (ey - hy === 3) px(c, fx, ey - 1, 5, 1, '#17131a'); // eye patch
+    if (pose === 'sleep' || pose === 'stretch' || pose === 'eat') return;
+    const up = pose === 'hi5' || pose === 'wave2', y = pose === 'hi5' ? 1 : pose === 'wave2' ? 3 : 8; // cutlass
+    if (up) { px(c, 15, y - 6, 1, 7, '#e8eef4'); px(c, 16, y - 7, 1, 4, '#ffffff'); px(c, 14, y, 3, 1, '#ffd35a'); }
+    else { px(c, 14, y - 1, 1, 3, '#ffd35a'); px(c, 15, y, 3, 1, '#ffffff'); px(c, 17, y - 1, 2, 1, '#e8eef4'); }
+  };
+
   // ==== size, loop, and what pet.js may ask ====
   function resize() {
     const want = SCENES[root.dataset.theme] ? root.dataset.theme : null;
@@ -1713,7 +2174,7 @@
     lift: () => (h - G + bob) * s,
     pace: () => (SCENES[name].pace ? SCENES[name].pace() : 1), // walking speed, 1 = normal
     bounce: () => (SCENES[name].bounce ? SCENES[name].bounce(performance.now() / 1000) : 0), // extra height while walking
-    headroom: () => (name === 'rain' ? 11 : name === 'christmas' || name === 'cyberpunk' || name === 'xmen' ? 3 : name === 'space' ? 2 : 0), // speech bubbles go above hats
+    headroom: () => (name === 'rain' ? 11 : name === 'ghibli' ? 8 : name === 'christmas' || name === 'cyberpunk' || name === 'xmen' || name === 'pirates' ? 3 : name === 'space' ? 2 : 0), // speech bubbles go above hats
     range([a, b]) {
       const r = SCENES[name].range ? SCENES[name].range() : [mini ? 0 : R(edgeW() * 0.7), w]; // not in the faded edge
       const lo = Math.max(a, left + r[0] * s), hi = Math.min(b, left + r[1] * s);

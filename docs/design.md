@@ -131,7 +131,7 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   with "Say hi to Meowch - the pixel cat."
 
 ## Special themes (2026-12-23)
-`theme dune|christmas|summer|rain|odyssey|starwars|dc|cyberpunk|space|breakingbad|xmen|residentevil`: just for fun, opt-in only. Full design in
+`theme dune|christmas|summer|rain|odyssey|starwars|dc|cyberpunk|space|breakingbad|xmen|residentevil|ghibli|harrypotter|lotr|pirates`: just for fun, opt-in only. Full design in
 `docs/plans/2026-12-23-special-themes-design.md`.
 - Terminal text and layout never change; these themes only swap its colors. The scene is a canvas in the
   empty space right of the text (on phones, inside the cat's floor strip), drawn at the cat's pixel size.
@@ -158,6 +158,14 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   (optic blast) and Storm. The crest is a paw, no official logos. Also accepts `theme x-men` and `theme wolverine`.
 - **residentevil:** foggy manor and graveyard; Meowch is a rookie cop whose flashlight turns the zombie cats around.
   A typewriter table is the safe spot. Spooky, no gore. Also accepts `theme resident evil`.
+- **ghibli:** a bus stop in a sunshower. Leaf umbrella, a big round forest spirit, soot sprites that run from Meowch,
+  and a cat bus now and then. Also `theme studio ghibli`, `theme totoro`.
+- **harrypotter:** castle by a lake, floating candles, the school train, owl post, and a silver cat cast from
+  Meowch's wand. Also `theme harry potter`.
+- **lotr:** the round green door at dusk, a wizard cat for company (`follow`), nine walkers on the hill, fireworks, and
+  an Eye that watches Meowch. Also `theme lord of the rings`.
+- **pirates:** on deck; the horizon tilts instead of the floor, so the deck is its own layer (`st.deck`). Parrot
+  (`follow`), treasure, skull island with ears, and a curious kraken. Also `theme pirate`.
 
 ## Meowch's moves (2026-12-23)
 Each action has several moves, dealt from a shuffled deck: all are shown before any repeats, never the same twice in a row.

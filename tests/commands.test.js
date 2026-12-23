@@ -95,7 +95,7 @@ test('theme command', () => {
   assert.match(textOf(P.run('theme nope')), /unknown theme/);
   const list = textOf(P.run('theme'));
   for (const th of P.THEMES) assert.ok(list.includes(th), th);
-  assert.deepStrictEqual(P.complete('theme g'), ['theme green']);
+  assert.deepStrictEqual(P.complete('theme gr'), ['theme green']);
   // amber and dracula still work, but aren't offered anywhere
   assert.deepStrictEqual(P.complete('theme a'), []);
   for (const out of [list, textOf(P.run('help')), textOf(P.run('theme nope'))]) assert.doesNotMatch(out, /amber|dracula/);
@@ -282,7 +282,7 @@ test('projects: the demo link never wraps, wide or narrow', () => {
 });
 
 test('special themes: listed, settable, completed', () => {
-  assert.deepStrictEqual(P.SCENES, ['dune', 'christmas', 'summer', 'rain', 'odyssey', 'starwars', 'dc', 'cyberpunk', 'space', 'breakingbad', 'xmen', 'residentevil']);
+  assert.deepStrictEqual(P.SCENES, ['dune', 'christmas', 'summer', 'rain', 'odyssey', 'starwars', 'dc', 'cyberpunk', 'space', 'breakingbad', 'xmen', 'residentevil', 'ghibli', 'harrypotter', 'lotr', 'pirates']);
   const list = textOf(P.run('theme'));
   const help = textOf(P.run('help'));
   for (const n of P.SCENES) {
@@ -301,6 +301,8 @@ test('special themes: other spellings', () => {
   for (const s of ['breaking bad', 'Breaking-Bad', 'heisenberg']) assert.strictEqual(P.run('theme ' + s).theme, 'breakingbad', s);
   for (const s of ['x-men', 'X Men', 'wolverine']) assert.strictEqual(P.run('theme ' + s).theme, 'xmen', s);
   for (const s of ['resident evil', 'Resident-Evil']) assert.strictEqual(P.run('theme ' + s).theme, 'residentevil', s);
+  const more = { 'studio ghibli': 'ghibli', totoro: 'ghibli', 'harry potter': 'harrypotter', 'Harry-Potter': 'harrypotter', 'lord of the rings': 'lotr', pirate: 'pirates' };
+  for (const s in more) assert.strictEqual(P.run('theme ' + s).theme, more[s], s);
   assert.strictEqual(P.run('theme star').theme, undefined);
 });
 
