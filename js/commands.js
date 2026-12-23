@@ -54,7 +54,9 @@
 
   const PROJECT_IDS = Object.keys(c.projects);
   const LINK_TARGETS = ['github', 'linkedin', 'resume', 'email'].concat(PROJECT_IDS, PROJECT_IDS.filter((id) => c.projects[id].demo).map((id) => id + '-demo'));
-  const THEMES = ['green', 'amber', 'dracula', 'mono'];
+  const COLORS = ['green', 'amber', 'dracula', 'mono'];
+  const SCENES = ['dune', 'christmas', 'summer', 'rain', 'odyssey']; // colors plus a pixel scene, see scenes.js
+  const THEMES = COLORS.concat(SCENES);
 
   // Original ASCII cat peeking over the edge, with a speech bubble. The eyes are
   // their own segment so the terminal can make them blink.
@@ -87,7 +89,8 @@
     ['date', 'current date'],
     ['git log', 'my career, as commits'],
     ['kubectl', 'my skills, as pods', 'kubectl get pods -n skills'],
-    ['theme <name>', 'colors: ' + THEMES.join(', ')],
+    ['theme <name>', 'colors: ' + COLORS.join(', ')],
+    ['theme <scene>', 'worlds for Meowch: ' + SCENES.join(', ')],
     ['clear', 'clear the screen (Ctrl+L)'],
     ['help', 'this list'],
   ];
@@ -316,8 +319,10 @@
 
     theme(args) {
       const name = (args[0] || '').toLowerCase();
-      if (!name) return [line(t('usage: theme <name>   ', 'dim'), ...chips(THEMES.map((n) => 'theme ' + n)))];
-      if (!THEMES.includes(name)) return [line(t('theme: unknown theme "' + args[0] + '". Try ', 'err'), ...chips(THEMES.map((n) => 'theme ' + n)))];
+      const pick = (names) => chips(names.map((n) => 'theme ' + n));
+      const scenes = line(t('with a scene: ', 'dim'), ...pick(SCENES));
+      if (!name) return [line(t('usage: theme <name>   ', 'dim'), ...pick(COLORS)), scenes];
+      if (!THEMES.includes(name)) return [line(t('theme: unknown theme "' + args[0] + '". Try ', 'err'), ...pick(COLORS)), scenes];
       return { blocks: [line(t('theme set to ' + name, 'dim'))], theme: name };
     },
 
@@ -435,6 +440,7 @@
   P.suggest = suggest;
   P.banner = banner;
   P.THEMES = THEMES;
+  P.SCENES = SCENES;
   P.complete = complete;
   P.COMMANDS = COMMANDS;
 })(typeof window !== 'undefined' ? window.Portfolio : global.Portfolio);

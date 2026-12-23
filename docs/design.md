@@ -127,3 +127,15 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   every 220 ms for ~1.3 s, with a "hi!" bubble. No prop, no hearts, not counted in stats.
 - After `whoami` at startup, the only suggestion chip is `[help]`. Help's Meowch section is introduced
   with "Say hi to Meowch - the pixel cat."
+
+## Special themes (2026-12-23)
+`theme dune|christmas|summer|rain|odyssey`: just for fun, opt-in only. Full design in
+`docs/plans/2026-12-23-special-themes-design.md`.
+- Terminal text and layout never change; these themes only swap its colors. The scene is a canvas in the
+  empty space right of the text (on phones, inside the cat's floor strip), drawn at the cat's pixel size.
+- `js/scenes.js` has one object per scene: `still` (painted once per size), `move` (every frame, 20 fps),
+  `ground` (rows below the cat's feet), and optionally `range` (where it may walk), `spot` (favorite place)
+  and `lift` (bobbing). `WEAR` holds the costumes, placed with the `HEAD` table for each cat pose.
+- To add a scene: add its name to `SCENES` in `commands.js`, colors in `style.css` (`--pet` is the cat,
+  `--bowl` the food bowl), then its object and costume in `scenes.js`.
+- Rare events: sandworm (dune), sleigh (christmas), slow lightning (rain), shooting star (odyssey).

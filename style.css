@@ -51,6 +51,68 @@
   --glow: transparent;
 }
 
+/* Special themes: colors here, the pixel scene in js/scenes.js. --pet is Meowch, --bowl the food bowl. */
+[data-theme="dune"] {
+  --bg: #140c06;
+  --fg: #f0d9b5;
+  --accent: #ff9e3d;
+  --prompt: #5ec8ff;
+  --bright: #fff4e0;
+  --dim: #a5835a;
+  --err: #ff6b5a;
+  --glow: rgba(255, 158, 61, 0.35);
+  --pet: #ffedc9;
+  --bowl: #d8433b;
+}
+[data-theme="christmas"] {
+  --bg: #081018;
+  --fg: #e2ece6;
+  --accent: #5fe08a;
+  --prompt: #ff7b7b;
+  --bright: #ffffff;
+  --dim: #7590a0;
+  --err: #ffb454;
+  --glow: rgba(95, 224, 138, 0.35);
+  --pet: #ffa552;
+  --bowl: #d8433b;
+}
+[data-theme="summer"] {
+  --bg: #06141c;
+  --fg: #dcf3f5;
+  --accent: #ffd166;
+  --prompt: #4dd8e6;
+  --bright: #ffffff;
+  --dim: #6f97a5;
+  --err: #ff7a6b;
+  --glow: rgba(255, 209, 102, 0.35);
+  --pet: #f07a2b;
+  --bowl: #d8433b;
+}
+[data-theme="rain"] {
+  --bg: #0b1016;
+  --fg: #cfdbe6;
+  --accent: #7cc7ff;
+  --prompt: #ffcf70;
+  --bright: #ffffff;
+  --dim: #7488a0;
+  --err: #ff7b7b;
+  --glow: rgba(124, 199, 255, 0.35);
+  --pet: #9bd6ff;
+  --bowl: #d8433b;
+}
+[data-theme="odyssey"] {
+  --bg: #120a1a;
+  --fg: #ecdff0;
+  --accent: #f0bd4f;
+  --prompt: #7fd6c2;
+  --bright: #fff6e0;
+  --dim: #9480a4;
+  --err: #ff7a70;
+  --glow: rgba(240, 189, 79, 0.35);
+  --pet: #ffd666;
+  --bowl: #d8433b;
+}
+
 :root {
   --font: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
   --bar-h: 26px;
@@ -246,6 +308,27 @@ button.cmd:focus-visible::before, button.cmd:focus-visible::after { color: var(-
 @keyframes pet-float { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-28px); } }
 @keyframes pet-pop { 0% { opacity: 0; transform: translateY(4px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes pet-z { from { opacity: 0.9; transform: translate(0, 0); } to { opacity: 0; transform: translate(14px, -30px); } }
+
+/* ---- special theme scenes (js/scenes.js) ---- */
+#scene {
+  position: fixed;
+  z-index: 3; /* over #floor on phones, behind the cat */
+  display: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+#pet-wear {
+  position: fixed;
+  z-index: 4;
+  display: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+  transition: opacity 0.25s;
+}
+[data-scene] #pet, [data-scene] #pet-prop { filter: none; }
+[data-scene] .pet-bubble { background: var(--bg); padding: 0 0.6ch; }
+[data-scene] .pet-heart { color: #ff4d6d; text-shadow: 0 0 2px #000; }
+[data-scene] .pet-z { color: #ffffff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
 
 #floor { display: none; }
 

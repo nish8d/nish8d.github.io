@@ -103,6 +103,20 @@
       '..#.....#######.',
       '...######.#.....',
     ],
+    lounge: [ // lying down, head up (summer theme)
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '...........#...#',
+      '...........##.##',
+      '...........#####',
+      '#..........#o#o#',
+      '#..........#####',
+      '.##############.',
+      '..###.######.##.',
+    ],
     sleep: [
       '................',
       '................',
@@ -146,6 +160,12 @@
   const g = canvas.getContext('2d');
   const prop = makeCanvas('pet-prop');
   const pg = prop.getContext('2d');
+  // Costume for the special themes: same pixels as the cat, with room around it for hats and umbrellas.
+  const WEAR_X = 4, WEAR_TOP = 13;
+  const wear = makeCanvas('pet-wear');
+  wear.width = W + WEAR_X * 2;
+  wear.height = H + WEAR_TOP;
+  const wg = wear.getContext('2d');
 
   const SCALE = () => (innerWidth < 600 ? 2 : innerWidth >= 1400 ? 4 : 3);
   const SPEED = 38; // px per second
@@ -168,6 +188,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* private mode */ } }
   save();
   const P = window.Portfolio || {};
+  const scene = P.scene || { name: () => null };
   const mood = () => (P.catMood ? P.catMood(Object.assign({}, mem, { now: Date.now() })) : 'happy');
   P.catStats = () => Object.assign({}, mem, { now: Date.now() });
   const NAG = { hungry: ['feed me?', 'meow? (hungry)', '*stares at bowl*'], grumpy: ['hmph.', '>:(', 'you forgot me'] };
@@ -189,7 +210,7 @@
   let zTimer = 0;
 
   const color = (v, fallback) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || fallback;
-  const floor = () => statusbar.offsetHeight;
+  const floor = () => statusbar.offsetHeight + (scene.name() ? scene.lift() : 0);
 
   // ---- drawing ----
   function paint(ctx, rows, fill, showEyes) {
@@ -211,13 +232,28 @@
       if (cat.anim.kind === 'play') return t < 350 ? 'sit' : t < 1500 ? 'hi5' : 'happy';
       return t > 300 && t < FEED_MS - 500 && Math.floor(t / 260) % 2 ? 'eat' : 'sit';
     }
+    if (scene.name() === 'summer' && atSpot()) return 'lounge';
     return 'sit';
+  }
+
+  // Some scenes have a favourite place (the towel, the presents).
+  function atSpot() {
+    const range = allowedRange();
+    const spot = range && scene.spot(range);
+    return spot != null && Math.abs(cat.x - spot) < 3 * SCALE();
   }
 
   function draw() {
     const now = performance.now();
     g.clearRect(0, 0, W, H);
-    paint(g, SPRITES[spriteName(now)], color('--accent', '#33ff66'), now < cat.blinkUntil);
+    const sprite = spriteName(now);
+    paint(g, SPRITES[sprite], color('--pet', '') || color('--accent', '#33ff66'), now < cat.blinkUntil);
+    if (scene.name()) {
+      wg.setTransform(1, 0, 0, 1, 0, 0);
+      wg.clearRect(0, 0, wear.width, wear.height);
+      wg.translate(WEAR_X, WEAR_TOP);
+      scene.wear(wg, sprite, SPRITES[sprite], now < cat.blinkUntil);
+    }
   }
 
   function place() {
@@ -228,6 +264,15 @@
     canvas.style.bottom = floor() + 'px';
     canvas.style.transform = cat.dir < 0 ? 'scaleX(-1)' : 'none';
     canvas.style.opacity = cat.visible ? '1' : '0';
+    wear.style.display = scene.name() ? 'block' : 'none'; // checked every frame: resizing can end a scene
+    if (scene.name()) {
+      wear.style.width = wear.width * s + 'px';
+      wear.style.height = wear.height * s + 'px';
+      wear.style.left = Math.round(cat.x) - WEAR_X * s + 'px';
+      wear.style.bottom = canvas.style.bottom;
+      wear.style.transform = canvas.style.transform;
+      wear.style.opacity = canvas.style.opacity;
+    }
   }
 
   // Hand (pet) or bowl (feed) drawn on the second canvas.
@@ -265,7 +310,7 @@
     prop.width = rows[0].length;
     prop.height = rows.length;
     pg.clearRect(0, 0, prop.width, prop.height);
-    paint(pg, rows, cat.anim.kind !== 'feed' ? color('--fg', '#c8f7d0') : color('--accent', '#33ff66'), false);
+    paint(pg, rows, cat.anim.kind !== 'feed' ? color('--fg', '#c8f7d0') : color('--bowl', '') || color('--accent', '#33ff66'), false);
     prop.style.display = 'block';
     prop.style.width = prop.width * s + 'px';
     prop.style.height = prop.height * s + 'px';
@@ -280,9 +325,10 @@
     const s = SCALE();
     const catW = W * s;
     const right = innerWidth - catW - 8 * s - 8; // leave room for the bowl
-    if (phone.matches) return [8 + 8 * s, right];
+    const inScene = (range) => (scene.name() ? scene.range(range) : range);
+    if (phone.matches) return inScene([8 + 8 * s, right]);
     const gutter = term.getBoundingClientRect().right + 12;
-    if (right - gutter >= catW * 1.5) return [gutter, right];
+    if (right - gutter >= catW * 1.5) return inScene([gutter, right]);
     return null;
   }
 
@@ -293,8 +339,10 @@
     el.textContent = text;
     const s = SCALE();
     el.style.left = Math.round(cat.x + (dx || 0) * s) + 'px';
-    el.style.bottom = floor() + H * s + 2 + 'px';
+    el.style.bottom = floor() + (H + (scene.name() ? scene.headroom() : 0)) * s + 2 + 'px';
     document.body.appendChild(el);
+    const over = scene.name() ? el.offsetLeft + el.offsetWidth + 4 - innerWidth : 0; // keep long bubbles on screen
+    if (over > 0) el.style.left = el.offsetLeft - over + 'px';
     setTimeout(() => el.remove(), life || 1600);
   }
   function hearts() { [2, 7, 12].forEach((dx, i) => setTimeout(() => fx('♥', 'pet-heart', dx, 1400), i * 150)); }
@@ -362,10 +410,14 @@
   ['keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, () => (lastInput = performance.now()), true));
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  // Lets a scene draw things around the cat (the circling ship, rain on the umbrella).
+  P.catPos = () => (cat.visible && cat.mode !== 'away' ? { x: cat.x, dir: cat.dir } : null);
+
   // ---- behaviour loop ----
   function pickTarget(range) {
     const [a, b] = range;
-    cat.target = a + Math.random() * (b - a);
+    const spot = scene.name() ? scene.spot(range) : null;
+    cat.target = spot != null && Math.random() < (scene.name() === 'summer' ? 0.9 : 0.6) ? spot : a + Math.random() * (b - a);
     cat.dir = cat.target > cat.x ? 1 : -1;
     cat.mode = 'walk';
   }
@@ -406,6 +458,7 @@
         if ((cat.dir > 0 && cat.x >= cat.target) || (cat.dir < 0 && cat.x <= cat.target)) {
           cat.mode = 'sit';
           cat.until = now + 2500 + Math.random() * 5000;
+          if (scene.name() === 'summer' && atSpot()) cat.until += 9000; // no hurry on the towel
           draw();
         }
       } else if (cat.mode === 'sit' && now > cat.until) {

@@ -14,6 +14,7 @@ Plain HTML/CSS/JS with no build step or dependencies. Read `docs/design.md` for 
 - `js/commands.js`: command logic, no DOM
 - `js/terminal.js`: rendering and input
 - `js/pet.js`: Meowch, the pixel cat
+- `js/scenes.js`: special themes (dune, christmas, summer, rain, odyssey): pixel scenes and Meowch's costumes
 
 ## Working preferences
 

@@ -274,3 +274,33 @@ test('projects: the demo link never wraps, wide or narrow', () => {
     }
   }
 });
+
+test('special themes: listed, settable, completed', () => {
+  assert.deepStrictEqual(P.SCENES, ['dune', 'christmas', 'summer', 'rain', 'odyssey']);
+  const list = textOf(P.run('theme'));
+  const help = textOf(P.run('help'));
+  for (const n of P.SCENES) {
+    assert.strictEqual(P.run('theme ' + n).theme, n);
+    assert.ok(list.includes('theme ' + n), n + ' in theme list');
+    assert.ok(help.includes(n), n + ' in help');
+  }
+  assert.deepStrictEqual(P.complete('theme du'), ['theme dune']);
+  assert.deepStrictEqual(P.complete('theme o'), ['theme odyssey']);
+});
+
+test('special themes: text colours are readable', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../style.css'), 'utf8');
+  const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const n of P.SCENES) {
+    const block = css.split('[data-theme="' + n + '"] {')[1];
+    assert.ok(block, n + ' has colours');
+    const get = (v) => block.split('}')[0].match(new RegExp('--' + v + ': (#[0-9a-f]{6})'))[1];
+    const bg = lum(get('bg'));
+    for (const v of ['fg', 'accent', 'prompt', 'bright', 'dim', 'err']) {
+      const ratio = (lum(get(v)) + 0.05) / (bg + 0.05);
+      assert.ok(ratio >= 4.5, n + ' --' + v + ' contrast ' + ratio.toFixed(2));
+    }
+  }
+});
