@@ -212,6 +212,8 @@
   const color = (v, fallback) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || fallback;
   const floor = () => statusbar.offsetHeight + (scene.name() ? scene.lift() : 0);
 
+  const pace = () => (scene.name() ? scene.pace() : 1); // the Flash is quicker
+
   // ---- drawing ----
   function paint(ctx, rows, fill, showEyes) {
     ctx.fillStyle = fill;
@@ -453,11 +455,12 @@
       } else if (reduceMotion) {
         cat.mode = now - lastInput > SLEEP_AFTER ? 'sleep' : 'sit';
       } else if (cat.mode === 'walk') {
-        cat.x += SPEED * dt * cat.dir;
-        if (now - cat.frameAt > 180) { cat.frame ^= 1; cat.frameAt = now; draw(); }
+        cat.x += SPEED * pace() * dt * cat.dir;
+        if (now - cat.frameAt > (pace() > 1 ? 60 : 180)) { cat.frame ^= 1; cat.frameAt = now; draw(); }
         if ((cat.dir > 0 && cat.x >= cat.target) || (cat.dir < 0 && cat.x <= cat.target)) {
+          cat.x = cat.target; // a fast cat can overshoot
           cat.mode = 'sit';
-          cat.until = now + 2500 + Math.random() * 5000;
+          cat.until = now + (pace() > 1 ? 1200 + Math.random() * 2600 : 2500 + Math.random() * 5000);
           if (scene.name() === 'summer' && atSpot()) cat.until += 9000; // no hurry on the towel
           draw();
         }

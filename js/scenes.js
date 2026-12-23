@@ -430,27 +430,29 @@
     },
   };
 
+  // A row of buildings with lit windows. A few windows go in st.win, to switch on and off.
+  function skyline(c, seed, base, minH, varH, col, lit) {
+    for (let x = -3, i = 0; x < w; i++) {
+      const bw = 9 + R(rnd(i + seed) * 10), bh = minH + R(rnd(i + seed + 40) * varH);
+      px(c, x, base - bh, bw, bh + 40, col);
+      if (rnd(i + seed + 80) > 0.6) px(c, x + R(bw / 2), base - bh - 5, 1, 5, col);
+      for (let yy = base - bh + 3; yy < base - 3; yy += 4) for (let xx = x + 2; xx < x + bw - 2; xx += 3) {
+        const q = rnd(xx * 3.1 + yy * 7.7 + seed);
+        if (q > 0.68) { px(c, xx, yy, 1, 2, q > 0.9 ? '#ffd98a' : lit); if (q > 0.965) st.win.push([xx, yy]); }
+      }
+      x += bw + (rnd(i + seed + 7) > 0.7 ? 3 : 0);
+    }
+  }
+
   // ==== RAIN ====
   const RAIN = {
     ground: () => (mini ? 1 : 7),
     still(c) {
       sky(c, ['#0c121b', '#141e2b', '#20303f', '#34495a'], 0, h);
       st.win = [];
-      const block = (seed, base, minH, varH, col, lit) => {
-        for (let x = -3, i = 0; x < w; i++) {
-          const bw = 9 + R(rnd(i + seed) * 10), bh = minH + R(rnd(i + seed + 40) * varH);
-          px(c, x, base - bh, bw, bh + 40, col);
-          if (rnd(i + seed + 80) > 0.6) px(c, x + R(bw / 2), base - bh - 5, 1, 5, col);
-          for (let yy = base - bh + 3; yy < base - 3; yy += 4) for (let xx = x + 2; xx < x + bw - 2; xx += 3) {
-            const q = rnd(xx * 3.1 + yy * 7.7 + seed);
-            if (q > 0.68) { px(c, xx, yy, 1, 2, q > 0.9 ? '#ffd98a' : lit); if (q > 0.965) st.win.push([xx, yy]); }
-          }
-          x += bw + (rnd(i + seed + 7) > 0.7 ? 3 : 0);
-        }
-      };
-      if (mini) { block(9, G, 6, 9, '#121b26', '#5f6f62'); px(c, 0, G - 1, w, h, '#1c2733'); return; }
-      block(5, G - 6, 48, 40, '#1b2937', '#3e4f56');
-      block(9, G - 3, 24, 28, '#111a25', '#8f8052');
+      if (mini) { skyline(c, 9, G, 6, 9, '#121b26', '#5f6f62'); px(c, 0, G - 1, w, h, '#1c2733'); return; }
+      skyline(c, 5, G - 6, 48, 40, '#1b2937', '#3e4f56');
+      skyline(c, 9, G - 3, 24, 28, '#111a25', '#8f8052');
       // pavement and wet road
       px(c, 0, G - 4, w, 3, '#3a4857'); px(c, 0, G - 4, w, 1, '#55677a');
       px(c, 0, G - 1, w, h, '#1c2733');
@@ -641,7 +643,217 @@
     }
   }
 
-  const SCENES = { dune: DUNE, christmas: CHRISTMAS, summer: SUMMER, rain: RAIN, odyssey: ODYSSEY };
+  // ==== STAR WARS ====
+  const DROID = [
+    '..wwwww..',
+    '.wwbkbww.',
+    '.wbbbbbw.',
+    '.ggggggg.',
+    'swwwwwwws',
+    'swbbwbbws',
+    'swwwwwwws',
+    'swbwrwbws',
+    'swwwwwwws',
+    's.wwwww.s',
+    's..ggg..s',
+    'ss.....ss',
+  ];
+  const REBEL = ['r..........', 'wwww.......', '..wwww.....', 'oggwwwkwww.', 'oggwwwwwwww', '..wwww.....', 'wwww.......', 'r..........']; // four wings, seen from the side
+  const PANEL = ['g.....g', 'g.....g', 'g.ddd.g', 'gddkddg', 'g.ddd.g', 'g.....g', 'g.....g']; // ball between two panels
+  const STARWARS = {
+    ground: () => (mini ? 2 : 10),
+    still(c) {
+      sky(c, ['#03040b', '#060a1a', '#0a1230', '#101c44'], 0, h);
+      stars(c, mini ? 30 : 150, h, '#8d9cc8');
+      // battle station the size of a moon
+      const r = mini ? 6 : R(clamp(w * 0.17, 12, 32)), sx = R(w * (mini ? 0.82 : 0.66)), sy = mini ? 8 : R(h * 0.25);
+      for (let y = -r; y <= r; y++) {
+        const half = R(Math.sqrt((r + 0.4) * (r + 0.4) - y * y));
+        for (let x = -half; x <= half; x++) {
+          const light = 0.62 - (x * 0.55 + y * 0.35) / r;
+          const plate = rnd(Math.floor((x + 40) / 4) * 13 + Math.floor((y + 40) / 3) * 7) * 0.22;
+          const v = light - plate;
+          let col = v > 0.75 ? '#c3cad6' : v > 0.45 + bayer(x + 64, y + 64) * 0.2 ? '#929baa' : v > 0.12 + bayer(x + 64, y + 64) * 0.2 ? '#5f6878' : '#2b3140';
+          if (y === 0) col = '#252b38'; // trench
+          px(c, sx + x, sy + y, 1, 1, col);
+        }
+      }
+      const dr = Math.max(1, R(r * 0.27)), dx = sx - R(r * 0.34), dy = sy - R(r * 0.46);
+      disc(c, dx, dy, dr, '#535c6c'); disc(c, dx + 1, dy + 1, Math.max(0, dr - 2), '#7f8898'); px(c, dx, dy, 1, 1, '#d6dce6');
+      if (!mini) {
+        // planet rising behind the hangar edge
+        const pr = R(clamp(w * 0.55, 40, 130)), pcx = w * 0.3, pcy = G + pr * 0.62;
+        for (let x = 0; x < w; x++) for (let y = 0; y < G; y++) {
+          const d = Math.hypot(x - pcx, y - pcy);
+          if (d > pr + 3) continue;
+          if (d > pr) { if (bayer(x, y) < 0.4) px(c, x, y, 1, 1, '#d9798c'); continue; }
+          const lit = (pcy - y) / pr + (x - pcx) / pr * 0.35 + bayer(x, y) * 0.12;
+          const land = Math.sin(x * 0.06 + Math.sin(y * 0.19) * 1.4) + Math.sin(y * 0.27 - x * 0.09) + 0.5 * Math.sin(x * 0.23 + y * 0.1) > 0.7;
+          const cloud = Math.sin(x * 0.07 + y * 0.33) + Math.sin(y * 0.5 - x * 0.03) > 1.45;
+          px(c, x, y, 1, 1, d > pr - 2 ? '#ffc4bd' : lit > 0.72 ? (cloud ? '#e9b9b4' : land ? '#a34e68' : '#6e3363') : (cloud ? '#a06a80' : land ? '#6c3352' : '#452046'));
+        }
+        // hangar roof and side post
+        px(c, 0, 0, w, 7, '#1a1f2b'); px(c, 0, 7, w, 1, '#394256');
+        for (let x = 6; x < w; x += 16) { px(c, x, 3, 8, 2, '#cfe6ff'); px(c, x, 5, 8, 1, '#6d86a8'); }
+        px(c, w - 5, 0, 5, G, '#1a1f2b'); px(c, w - 6, 8, 1, G - 8, '#394256');
+        for (let y = 16; y < G - 6; y += 14) px(c, w - 3, y, 1, 6, y % 28 === 16 ? '#ff6b5f' : '#5f6d86');
+      }
+      // polished deck
+      const top = G - (mini ? 1 : 3);
+      px(c, 0, top, w, h, '#2a3040'); px(c, 0, top, w, 1, '#8fa3c4');
+      for (let y = top + 3; y < h; y += 4) px(c, 0, y, w, 1, '#1e2330');
+      if (!mini) for (let i = -4; i < w / 14 + 4; i++) line(c, w / 2 + (i * 14 - w / 2) * 0.9, top + 1, w / 2 + (i * 14 - w / 2) * 1.25, h, '#1e2330');
+    },
+    move(c, t) {
+      twinkle(c, t, mini ? 6 : 24, mini ? 8 : h * 0.5);
+      if (!mini) {
+        // a big wedge-shaped cruiser, very slowly
+        const wx = ((t * 1.1 + w * 0.9) % (w + 90)) - 60, wy = h * 0.46;
+        for (let i = 0; i < 46; i++) {
+          const up = R((46 - i) * 0.13), down = R((46 - i) * 0.07);
+          px(c, wx + i, wy - up, 1, up, i % 7 === 3 ? '#8f98a8' : '#a9b2c2'); px(c, wx + i, wy, 1, down + 1, '#5a6373');
+          if (i % 5 === 1 && down > 0) px(c, wx + i, wy + 1, 1, 1, '#ffe9a8');
+        }
+        px(c, wx + 3, wy - 11, 7, 6, '#8f98a8'); px(c, wx + 2, wy - 13, 10, 2, '#a9b2c2');
+        px(c, wx - 2, wy - 3, 2, 2, '#7fd0ff'); px(c, wx - 2, wy + 1, 2, 2, '#7fd0ff');
+        for (let i = 0; i < 2; i++) dogfight(c, t, i);
+        // now and then something jumps to lightspeed
+        const p = event(t, 21, 1.6, 12);
+        if (p >= 0) {
+          const len = p * p * w * 0.9, a = Math.sin(p * Math.PI), jx = w * 0.24, jy = h * 0.15;
+          c.globalAlpha = a; line(c, jx, jy, jx + len, jy - len * 0.12, '#bfe4ff'); px(c, jx + len, jy - len * 0.12, 2, 2, '#ffffff'); c.globalAlpha = 1;
+        }
+      }
+      for (let i = 0, x = 5; x < w; x += mini ? 18 : 12, i++) px(c, x, G - (mini ? 1 : 3), 3, 1, Math.sin(t * 2 - i * 0.7) > 0.3 ? '#7fe0ff' : '#3f6f96'); // edge lights
+      // the droid trails a little behind Meowch
+      const p = P.catPos && P.catPos(), side = p && p.dir > 0 ? -1 : 1;
+      let want = catX() + side * 17;
+      if (want > w - 13 || want < edgeW() + 6) want = catX() - side * 17;
+      const old = st.droid == null || reduceMotion ? want : st.droid;
+      const step = clamp(want - old, -1.1, 1.1);
+      st.droid = p ? old + step : null; // starts next to the cat, once there is one
+      const rolling = Math.abs(step) > 0.3;
+      if (p) sprite(c, DROID, st.droid - 4, G - 12 + (rolling && Math.floor(t * 8) % 2 ? -1 : 0), { w: '#e9eef6', b: '#3f7fd9', k: '#10131c', g: '#8f9aac', s: '#c3cad6', r: Math.sin(t * 3) > 0 ? '#ff5a4a' : '#7a2f2a' });
+      if (p && !rolling && t % 7 < 1.1) { px(c, st.droid + 6, G - 15, 1, 2, '#7fe0ff'); px(c, st.droid + 8, G - 17, 1, 2, '#7fe0ff'); } // beep
+      // the saber lights the deck
+      if (p && !mini) { c.globalAlpha = 0.3; px(c, catX() + p.dir * 8 - 6, G, 13, 1, '#5cb8ff'); px(c, catX() + p.dir * 8 - 3, G + 1, 7, 1, '#5cb8ff'); c.globalAlpha = 1; }
+    },
+  };
+  // One ship runs, one chases and fires. The pair swaps roles and direction.
+  function dogfight(c, t, i) {
+    const len = 8, turn = Math.floor((t + i * 9 + 6) / 15), p = event(t, 15, len, i * 9 + 6);
+    if (p < 0) return;
+    const left2right = (turn + i) % 2 === 0, dir = left2right ? 1 : -1;
+    const at = (q) => [left2right ? q * (w + 70) - 35 : w + 35 - q * (w + 70), h * (0.2 + 0.32 * rnd(turn * 3 + i)) + Math.sin(q * 9 + i) * h * 0.05];
+    const [ax, ay] = at(p), [bx, by] = at(p - 0.24);
+    const rebelRuns = turn % 2 === 0;
+    const rebel = (x, y) => sprite(c, REBEL, x - 5, y - 4, { w: '#dfe4ec', g: '#8f98a8', r: '#ff5a4a', k: '#26304a', o: '#ff9f5a' }, dir < 0);
+    const panel = (x, y) => sprite(c, PANEL, x - 3, y - 3, { g: '#9aa4b8', d: '#6f7a90', k: '#151a28' });
+    const col = rebelRuns ? '#6dff7a' : '#ff5f52';
+    for (let k = 0; k < 3; k++) {
+      const u = (t * 1.5 + k / 3) % 1, x = bx + dir * (8 + u * 46), y = by + (ay - by) * u;
+      if (dir * (ax - x) > 8 || u > 0.9) { px(c, x, y - 2, 4, 1, col); px(c, x, y + 2, 4, 1, col); }
+    }
+    (rebelRuns ? rebel : panel)(ax, ay);
+    (rebelRuns ? panel : rebel)(bx, by);
+  }
+
+  // ==== DC ====
+  const HERO = ['rr............', '.rrrrr..kk....', '..rrrrrkss....', '.RRbbbbbbbbbss', 'RR.bbbyb......', '..RR..........'];
+  const DC = {
+    ground: () => (mini ? 2 : 9),
+    pace: () => 8,
+    still(c) {
+      st.win = [];
+      sky(c, ['#0a0e30', '#16205c', '#332a7c', '#6e3384', '#c24a72', '#f08a5c'], 0, G);
+      if (!mini) stars(c, 40, h * 0.3, '#8f9ce0');
+      // halftone dots, bigger toward the horizon, like cheap comic print
+      for (let y = mini ? 2 : R(h * 0.3), row = 0; y < G; y += 5, row++) for (let x = (row % 2) * 3; x < w; x += 6) {
+        const k = (y - h * 0.3) / (G - h * 0.3);
+        c.globalAlpha = 0.1 + clamp(k, 0, 1) * 0.16;
+        if (k > 0.55 && !mini) { px(c, x - 1, y, 3, 1, '#ffd9a0'); px(c, x, y - 1, 1, 3, '#ffd9a0'); } else px(c, x, y, k > 0.25 ? 2 : 1, k > 0.25 ? 2 : 1, '#ffd9a0');
+      }
+      c.globalAlpha = 1;
+      if (mini) skyline(c, 21, G, 5, 9, '#141736', '#6a5f9c');
+      else {
+        skyline(c, 13, G - 8, 46, 40, '#2b2660', '#584f9a');
+        // newsroom tower with a globe on its roof
+        const tx = R(clamp(w * 0.4, 30, 90)), th = R(clamp(h * 0.24, 44, 66)), top = G - 4 - th;
+        px(c, tx - 8, top, 17, th, '#1d1d4c'); px(c, tx - 6, top - 4, 13, 4, '#1d1d4c'); px(c, tx - 8, top, 17, 1, '#4a4490');
+        for (let y = top + 4; y < G - 6; y += 4) for (let x = -6; x < 7; x += 3) if (rnd(x * 5 + y) > 0.45) px(c, tx + x, y, 1, 2, '#ffd98a');
+        disc(c, tx, top - 11, 6, '#e0a83a'); disc(c, tx - 1, top - 12, 4, '#ffd768'); px(c, tx, top - 17, 1, 13, '#b57f24'); px(c, tx - 6, top - 11, 13, 1, '#b57f24');
+        line(c, tx - 10, top - 8, tx + 10, top - 14, '#fff0b8');
+        skyline(c, 21, G - 3, 14, 24, '#14143a', '#a8844e');
+        // water tower
+        const wx = w - 14, wy = G - 4;
+        px(c, wx - 5, wy - 14, 1, 14, '#0c0c26'); px(c, wx + 5, wy - 14, 1, 14, '#0c0c26'); line(c, wx - 5, wy - 1, wx + 5, wy - 13, '#0c0c26');
+        px(c, wx - 7, wy - 27, 15, 13, '#4a2a44'); for (let i = -6; i < 8; i += 3) px(c, wx + i, wy - 27, 1, 13, '#3a1f38');
+        for (let i = 0; i < 5; i++) px(c, wx - 8 + i * 1.6, wy - 28 - i, 17 - R(i * 3.2), 1, '#2a1430');
+        // where the signal lands
+        st.sig = [R(w * 0.68), R(h * 0.17), R(clamp(w * 0.13, 11, 20))];
+      }
+      // brick rooftop
+      const y0 = G - (mini ? 1 : 4);
+      px(c, 0, y0, w, h, '#5d2c48');
+      for (let y = y0 + 2, row = 0; y < h; y += 3, row++) { px(c, 0, y, w, 1, '#431d38'); for (let x = (row % 2) * 4; x < w; x += 8) px(c, x, y + 1, 1, 2, '#431d38'); }
+      px(c, 0, y0, w, mini ? 1 : 2, '#b0647a');
+    },
+    move(c, t) {
+      st.win.forEach(([x, y], i) => { if (Math.sin(t * 0.35 + i * 3) > 0.4) px(c, x, y, 1, 2, '#1a1842'); });
+      if (!mini) {
+        twinkle(c, t, 10, h * 0.28);
+        // searchlight, and a bat on the clouds
+        const [sx, sy, r] = st.sig, sway = R(Math.sin(t * 0.35) * 3), fx = R(w * 0.9), fy = G - 34;
+        for (let k = 0; k < 1; k += 1 / Math.max(1, fy - sy)) {
+          const bx = fx + (sx + sway - fx) * k, by = fy + (sy - fy) * k, half = 1 + k * r * 0.85;
+          for (let i = -R(half); i <= half; i++) if (bayer(R(bx) + i, R(by)) < 0.1) px(c, bx + i, by, 1, 1, '#ffe9a0');
+        }
+        for (let i = 0; i < 5; i++) { const q = sx + (i - 2) * r * 0.7 + Math.sin(t * 0.2 + i) * 2; disc(c, q, sy + (i % 2 ? 3 : -2), R(r * 0.7), '#3b3a80'); }
+        disc(c, sx + sway, sy, r, '#ffe58a'); disc(c, sx + sway, sy, r - 2, '#fff2b4');
+        const m = r / 9.5;
+        for (let x = -R(8 * m); x <= R(8 * m); x++) { // wings scalloped below, ears in the middle
+          const u = Math.abs(x) / m;
+          const up = u < 1.2 ? -2.2 : u < 2.2 ? -3.6 : u < 3 ? -1.4 : -3 + (u - 3) * 0.35;
+          const down = u < 1.5 ? 4 : 1.2 + Math.abs(Math.sin(u * 0.95)) * 1.8 - u * 0.12;
+          px(c, sx + sway + x, sy + up * m, 1, Math.max(1, R((down - up) * m)), '#1a1842');
+        }
+        // someone in a red cape, passing through
+        const p = event(t, 17, 4.5, 11);
+        if (p >= 0) {
+          const right = Math.floor((t + 11) / 17) % 2 === 0, x = right ? p * (w + 40) - 20 : w + 20 - p * (w + 40), y = h * 0.42 - Math.sin(p * Math.PI) * h * 0.1;
+          for (let i = 1; i < 9; i++) { c.globalAlpha = 0.5 - i * 0.05; px(c, x - (right ? 1 : -1) * (7 + i * 3), y + (i % 3) - 1, 3, 1, '#cfe0ff'); }
+          c.globalAlpha = 1;
+          sprite(c, HERO, x - 7, y - 3, { r: '#e8323a', R: '#b0202c', b: '#2f62d0', s: '#f3c39a', k: '#15142e', y: '#ffd23f' }, !right);
+        }
+        // and a green light, on patrol
+        const q = event(t, 23, 3, 4);
+        if (q >= 0) for (let i = 0; i < 16; i++) {
+          const k = q * 1.25 - i * 0.012; if (k < 0 || k > 1.05) continue;
+          c.globalAlpha = 1 - i / 16; disc(c, w * (0.2 + k * 0.85), h * (0.5 - k * 0.42), i ? 0 : 1, i ? '#4fe07a' : '#d8ffe0');
+        }
+        c.globalAlpha = 1;
+      }
+      // speed trail: red blur and forked lightning behind the fastest cat alive
+      const pos = P.catPos && P.catPos(), x = catX();
+      if (!pos || (st.trail && st.trail.length && Math.abs(st.trail[0] - x) > 40)) st.trail = [];
+      if (!pos || reduceMotion) return;
+      st.trail.unshift(x);
+      st.trail.length = Math.min(st.trail.length, 11);
+      const tail = st.trail[st.trail.length - 1], len = Math.abs(tail - x), dir = tail > x ? 1 : -1;
+      if (len < 3) return;
+      for (let k = 0; k < len; k++) {
+        const a = 1 - k / len;
+        for (const [y, col] of [[-10, '#ff4a40'], [-8, '#d42027'], [-6, '#ff4a40'], [-4, '#d42027'], [-2, '#ffb03a']]) if (a * 0.9 > bayer(R(x) + k * dir + 99, y + 20)) px(c, x + k * dir, G + y, 1, y === -2 ? 1 : 2, col);
+      }
+      for (let b = 0; b < 3; b++) for (let k = 0, y = -3 - b * 3; k < len + 5; k += 3) {
+        const ny = clamp(y + (rnd(k * 3 + b * 17 + Math.floor(t * 20)) - 0.5) * 7, -13, -1);
+        line(c, x + k * dir, G + y, x + (k + 3) * dir, G + ny, b === 1 ? '#ffffff' : '#ffe14d');
+        y = ny;
+      }
+    },
+  };
+
+  const SCENES = { dune: DUNE, christmas: CHRISTMAS, summer: SUMMER, rain: RAIN, odyssey: ODYSSEY, starwars: STARWARS, dc: DC };
 
   // ==== COSTUMES ====
   // Where the head is in each cat pose: x/y of the left ear tip, then the face's left edge and eye row.
@@ -649,13 +861,17 @@
     walk1: [11, 1, 11, 4], walk2: [11, 1, 11, 4], sit: [11, 0, 11, 3], happy: [11, 0, 11, 3], eat: [11, 2, 9, 5],
     hi5: [9, 0, 9, 3], wave2: [9, 0, 9, 3], lounge: [11, 5, 11, 8], sleep: [11, 6, 11, 8],
   };
+  const WALKING = { walk1: 1, walk2: 1 };
+  // Colors the body below the chin, leaving the face, tail and a raised paw as fur.
+  function suit(c, ey, pose, rows, color) {
+    rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
+      if (row[x] !== '#' || y < ey + 2 || (pose === 'sleep' ? x > 10 : !WALKING[pose] && x < 7) || (x === 15 && y < 7)) continue;
+      px(c, x, y, 1, 1, color(x, y));
+    } });
+  }
   const WEAR = {
     dune(c, [, , fx, ey], pose, rows, blink) {
-      // desert suit over the body, never over the face
-      rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
-        if (row[x] !== '#' || y < ey + 2 || (pose === 'sleep' ? x > 10 : pose !== 'walk1' && pose !== 'walk2' && x < 7) || (x === 15 && y < 7)) continue;
-        px(c, x, y, 1, 1, (x + y) % 4 === 0 ? '#cbb498' : '#8c7664');
-      } });
+      suit(c, ey, pose, rows, (x, y) => ((x + y) % 4 === 0 ? '#cbb498' : '#8c7664'));
       if (pose !== 'happy' && pose !== 'sleep' && !blink) { px(c, fx + 1, ey, 1, 1, '#2f8cff'); px(c, fx + 3, ey, 1, 1, '#2f8cff'); }
       // nose tube: from the nose, across the cheek, looping down into the chest of the suit
       px(c, fx + 2, ey + 1, 4, 1, '#17110f');
@@ -695,6 +911,34 @@
       if (pose === 'walk1' || pose === 'walk2') { px(c, 3, 6, 8, 1, '#c43c3c'); px(c, 2, 7, 7, 2, '#a82f35'); px(c, 2, 9, 4, 1, '#a82f35'); px(c, 11, 6, 1, 1, '#ffe2a0'); } // cape
       else if (pose !== 'sleep' && pose !== 'eat') { px(c, 8, 6, 2, 5, '#a82f35'); px(c, 9, 6, 4, 1, '#c43c3c'); px(c, 13, 6, 1, 1, '#ffe2a0'); }
     },
+  };
+
+  WEAR.starwars = (c, [, , fx, ey], pose, rows) => {
+    const chest = WALKING[pose] ? 11 : fx;
+    suit(c, ey, pose, rows, (x, y) => (y === ey + 2 ? '#8a6040' : !WALKING[pose] && y === 9 ? '#2e1d14' : x >= chest && x < chest + 3 && y < 9 ? '#e8d9b8' : (x + y * 2) % 7 === 0 ? '#54351f' : '#6b4629'));
+    if (pose === 'sleep' || pose === 'eat') { px(c, 17, 11, 3, 1, '#c3cad6'); px(c, 18, 11, 1, 1, '#d8433b'); return; } // switched off, on the floor
+    const up = pose === 'hi5' || pose === 'wave2';
+    const x = up ? 15 : 17, y = pose === 'hi5' ? 1 : pose === 'wave2' ? 3 : 7; // y: bottom of the blade
+    if (!up) px(c, 14, 8, 4, 1, '#8a6040'); // sleeve
+    c.globalAlpha = 0.35; px(c, x - 1, y - 11, 3, 12, '#3f9dff'); c.globalAlpha = 1;
+    px(c, x, y - 11, 1, 12, '#e6f6ff');
+    px(c, x, y + 1, 1, up ? 1 : 3, '#c3cad6');
+    if (!up) px(c, x, y + 2, 1, 1, '#3a4152');
+  };
+  WEAR.dc = (c, [, , fx, ey], pose, rows, blink) => {
+    rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
+      if (row[x] !== '#') continue;
+      if (WALKING[pose] ? x < 2 : pose === 'sleep' ? x < 2 : x < 7) continue; // the tail stays fluffy
+      const face = y === ey + 1 && x >= fx && x < fx + 5;
+      const paw = x === 15 && (pose === 'hi5' || pose === 'wave2') && y < 5;
+      if (face) continue;
+      px(c, x, y, 1, 1, paw || y === 11 || (WALKING[pose] && y === 10) ? '#ffd23f' : (WALKING[pose] ? y === 9 : x === 8) ? '#a3141d' : '#dc2a30');
+    } });
+    if (pose !== 'happy' && pose !== 'sleep' && !blink) { px(c, fx + 1, ey, 1, 1, '#ffffff'); px(c, fx + 3, ey, 1, 1, '#ffffff'); }
+    [[fx - 1, -1], [fx + 5, 1]].forEach(([x, d]) => { px(c, x, ey - 1, 1, 2, '#ffd23f'); px(c, x + d, ey - 2, 1, 2, '#ffd23f'); }); // little bolts on the cowl
+    if (pose === 'sleep') return;
+    const ex = WALKING[pose] ? 6 : pose === 'hi5' || pose === 'wave2' ? 10 : 11, y = WALKING[pose] ? 7 : 8; // bolt on a white badge
+    px(c, ex - 1, y - 1, 3, 3, '#ffffff'); px(c, ex + 1, y - 1, 1, 1, '#f0a800'); px(c, ex, y, 1, 1, '#f0a800'); px(c, ex - 1, y + 1, 1, 1, '#f0a800');
   };
 
   // ==== size, loop, and what pet.js may ask ====
@@ -761,6 +1005,7 @@
   P.scene = {
     name: () => name,
     lift: () => (h - G + bob) * s,
+    pace: () => (SCENES[name].pace ? SCENES[name].pace() : 1), // walking speed, 1 = normal
     headroom: () => (name === 'rain' ? 11 : name === 'christmas' ? 3 : 0), // speech bubbles go above hats
     range([a, b]) {
       const r = SCENES[name].range ? SCENES[name].range() : [mini ? 0 : R(edgeW() * 0.7), w]; // not in the faded edge

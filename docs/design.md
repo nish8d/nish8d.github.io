@@ -129,13 +129,18 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   with "Say hi to Meowch - the pixel cat."
 
 ## Special themes (2026-12-23)
-`theme dune|christmas|summer|rain|odyssey`: just for fun, opt-in only. Full design in
+`theme dune|christmas|summer|rain|odyssey|starwars|dc`: just for fun, opt-in only. Full design in
 `docs/plans/2026-12-23-special-themes-design.md`.
 - Terminal text and layout never change; these themes only swap its colors. The scene is a canvas in the
   empty space right of the text (on phones, inside the cat's floor strip), drawn at the cat's pixel size.
 - `js/scenes.js` has one object per scene: `still` (painted once per size), `move` (every frame, 20 fps),
   `ground` (rows below the cat's feet), and optionally `range` (where it may walk), `spot` (favorite place)
-  and `lift` (bobbing). `WEAR` holds the costumes, placed with the `HEAD` table for each cat pose.
+  `lift` (bobbing) and `pace` (walking speed). `WEAR` holds the costumes, placed with the `HEAD` table for each cat pose.
 - To add a scene: add its name to `SCENES` in `commands.js`, colors in `style.css` (`--pet` is the cat,
   `--bowl` the food bowl), then its object and costume in `scenes.js`.
-- Rare events: sandworm (dune), sleigh (christmas), slow lightning (rain), shooting star (odyssey).
+- Rare events: sandworm (dune), sleigh (christmas), slow lightning (rain), shooting star (odyssey),
+  lightspeed jump and dogfights (starwars), caped hero and green light (dc).
+- **starwars:** hangar deck above a planet; Meowch in a Jedi robe with a blue lightsaber (raised for `hi` and
+  `play`, switched off to eat and sleep), and a droid that follows. Also accepts `theme star wars`.
+- **dc:** comic-print city at night with a bat signal; Meowch is the Flash (`pace` 8, red blur and lightning
+  trail while running). Also accepts `theme dc comics` and `theme flash`.

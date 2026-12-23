@@ -112,6 +112,30 @@
   --pet: #ffd666;
   --bowl: #d8433b;
 }
+[data-theme="starwars"] {
+  --bg: #05060c;
+  --fg: #dfe5ee;
+  --accent: #ffe14d;
+  --prompt: #5cb8ff;
+  --bright: #ffffff;
+  --dim: #7c879c;
+  --err: #ff6b5f;
+  --glow: rgba(255, 225, 77, 0.35);
+  --pet: #f4b76e;
+  --bowl: #d8433b;
+}
+[data-theme="dc"] {
+  --bg: #090b1c;
+  --fg: #e6e8f7;
+  --accent: #ff625a;
+  --prompt: #ffd23f;
+  --bright: #ffffff;
+  --dim: #8088b0;
+  --err: #ff9f4a;
+  --glow: rgba(255, 98, 90, 0.35);
+  --pet: #ffcf9a;
+  --bowl: #3f7fd9;
+}
 
 :root {
   --font: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;

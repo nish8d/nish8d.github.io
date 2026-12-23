@@ -55,7 +55,8 @@
   const PROJECT_IDS = Object.keys(c.projects);
   const LINK_TARGETS = ['github', 'linkedin', 'resume', 'email'].concat(PROJECT_IDS, PROJECT_IDS.filter((id) => c.projects[id].demo).map((id) => id + '-demo'));
   const COLORS = ['green', 'amber', 'dracula', 'mono'];
-  const SCENES = ['dune', 'christmas', 'summer', 'rain', 'odyssey']; // colors plus a pixel scene, see scenes.js
+  const SCENES = ['dune', 'christmas', 'summer', 'rain', 'odyssey', 'starwars', 'dc']; // colors plus a pixel scene, see scenes.js
+  const THEME_ALIASES = { dccomics: 'dc', flash: 'dc', theflash: 'dc' };
   const THEMES = COLORS.concat(SCENES);
 
   // Original ASCII cat peeking over the edge, with a speech bubble. The eyes are
@@ -318,7 +319,11 @@
     },
 
     theme(args) {
-      const name = (args[0] || '').toLowerCase();
+      let name = (args[0] || '').toLowerCase();
+      if (!THEMES.includes(name)) { // "star wars", "star-wars", "dc comics", "the flash"
+        const joined = args.join('').toLowerCase().replace(/[-_]/g, '');
+        name = THEME_ALIASES[joined] || joined;
+      }
       const pick = (names) => chips(names.map((n) => 'theme ' + n));
       const scenes = line(t('with a scene: ', 'dim'), ...pick(SCENES));
       if (!name) return [line(t('usage: theme <name>   ', 'dim'), ...pick(COLORS)), scenes];
