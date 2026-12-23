@@ -2160,12 +2160,11 @@
   let running = false;
   function loop(now) {
     if (!name) { running = false; return; }
+    requestAnimationFrame(loop); // booked first, so an error in one scene can't freeze the ones after it
     if (now - last >= (reduceMotion ? 1000 : FRAME_MS) - 4) { last = now; frame(now); } // browsers pause this in hidden tabs
-    requestAnimationFrame(loop);
   }
   function refresh() {
-    resize();
-    if (name && !running) { running = true; requestAnimationFrame(loop); }
+    try { resize(); } finally { if (name && !running) { running = true; requestAnimationFrame(loop); } }
   }
 
   const toPage = (x) => left + (x - CAT_W / 2) * s; // scene x of the cat's middle -> its CSS left
