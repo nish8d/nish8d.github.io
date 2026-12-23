@@ -148,6 +148,30 @@
   --pet: #d8d2f2;
   --bowl: #f2b632;
 }
+[data-theme="space"] {
+  --bg: #04060f;
+  --fg: #dde6f5;
+  --accent: #a9a4ff;
+  --prompt: #ffb86b;
+  --bright: #ffffff;
+  --dim: #7886a6;
+  --err: #ff7a6b;
+  --glow: rgba(169, 164, 255, 0.35);
+  --pet: #f0a860;
+  --bowl: #d8433b;
+}
+[data-theme="breakingbad"] {
+  --bg: #0c0f08;
+  --fg: #e6ecd0;
+  --accent: #a6d84a;
+  --prompt: #f2c52e;
+  --bright: #ffffff;
+  --dim: #869066;
+  --err: #ff7a5a;
+  --glow: rgba(166, 216, 74, 0.35);
+  --pet: #f3dcc0;
+  --bowl: #d8433b;
+}
 
 :root {
   --font: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;

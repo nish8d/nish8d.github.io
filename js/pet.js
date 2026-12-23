@@ -233,6 +233,7 @@
     blinkUntil: 0,
     visible: true,
     lift: 0, // hop height, in cat pixels
+    hover: 0, // height while walking in low gravity
     anim: null, // { kind, move, start, fired, dir, room, stops }, see moves.js
   };
   let lastInput = performance.now();
@@ -288,7 +289,9 @@
     canvas.style.width = W * s + 'px';
     canvas.style.height = H * s + 'px';
     canvas.style.left = Math.round(cat.x) + 'px';
-    canvas.style.bottom = Math.round(floor() + (cat.anim ? cat.lift : 0) * s) + 'px';
+    if (cat.mode === 'walk' && scene.name()) cat.hover = scene.bounce();
+    else cat.hover = cat.hover > 0.1 ? cat.hover * 0.88 : 0; // floats down when it stops
+    canvas.style.bottom = Math.round(floor() + Math.max(cat.lift, cat.hover) * s) + 'px';
     canvas.style.transform = cat.dir < 0 ? 'scaleX(-1)' : 'none';
     canvas.style.opacity = cat.visible ? '1' : '0';
     wear.style.display = scene.name() ? 'block' : 'none'; // checked every frame: resizing can end a scene
