@@ -151,7 +151,8 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
 - **space:** Meowch as an astronaut on the Moon: `bounce` makes the walk float, footprints fade; Earth, a station,
   a rover, a lander with a paw flag, and a rocket launch now and then.
 - **breakingbad:** New Mexico desert with an RV, element tiles spelling Me Ow, tumbleweeds and a pizza on the roof;
-  Meowch has the hat, glasses, goatee and yellow suit. Deliberately no drug references: this is a work portfolio.
+  Meowch has the hat, glasses, goatee and yellow suit. A kitten in a beanie and hoodie
+  follows along and says "yo!" (`follow` in scenes.js, shared with the starwars droid). Deliberately no drug references: this is a work portfolio.
   Also accepts `theme breaking bad` and `theme heisenberg`.
 
 ## Meowch's moves (2026-12-23)

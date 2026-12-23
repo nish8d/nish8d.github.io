@@ -79,6 +79,19 @@
     const p = P.catPos && P.catPos();
     return p ? (p.x - left) / s + CAT_W / 2 : w * 0.45;
   }
+  // Moves a companion (st.pal) toward its place a little behind the cat, whichever side has room.
+  // Returns this frame's step; st.pal is null while there is no cat to follow.
+  function follow(gap, speed) {
+    const p = P.catPos && P.catPos();
+    if (!p) { st.pal = null; return 0; }
+    const side = p.dir > 0 ? -1 : 1;
+    let want = catX() + side * gap;
+    if (want > w - 13 || want < edgeW() + 6) want = catX() - side * gap;
+    const old = st.pal == null || reduceMotion ? want : st.pal; // starts next to the cat
+    const step = clamp(want - old, -speed, speed);
+    st.pal = old + step;
+    return step;
+  }
   // 0..1 while a rare event is on, else -1. Runs `len` seconds, every `every` seconds.
   function event(t, every, len, offset) {
     const v = (t + offset) % every;
@@ -726,15 +739,10 @@
       }
       for (let i = 0, x = 5; x < w; x += mini ? 18 : 12, i++) px(c, x, G - (mini ? 1 : 3), 3, 1, Math.sin(t * 2 - i * 0.7) > 0.3 ? '#7fe0ff' : '#3f6f96'); // edge lights
       // the droid trails a little behind Meowch
-      const p = P.catPos && P.catPos(), side = p && p.dir > 0 ? -1 : 1;
-      let want = catX() + side * 17;
-      if (want > w - 13 || want < edgeW() + 6) want = catX() - side * 17;
-      const old = st.droid == null || reduceMotion ? want : st.droid;
-      const step = clamp(want - old, -1.1, 1.1);
-      st.droid = p ? old + step : null; // starts next to the cat, once there is one
+      const p = P.catPos && P.catPos(), step = follow(17, 1.1);
       const rolling = Math.abs(step) > 0.3;
-      if (p) sprite(c, DROID, st.droid - 4, G - 12 + (rolling && Math.floor(t * 8) % 2 ? -1 : 0), { w: '#e9eef6', b: '#3f7fd9', k: '#10131c', g: '#8f9aac', s: '#c3cad6', r: Math.sin(t * 3) > 0 ? '#ff5a4a' : '#7a2f2a' });
-      if (p && !rolling && t % 7 < 1.1) { px(c, st.droid + 6, G - 15, 1, 2, '#7fe0ff'); px(c, st.droid + 8, G - 17, 1, 2, '#7fe0ff'); } // beep
+      if (p) sprite(c, DROID, st.pal - 4, G - 12 + (rolling && Math.floor(t * 8) % 2 ? -1 : 0), { w: '#e9eef6', b: '#3f7fd9', k: '#10131c', g: '#8f9aac', s: '#c3cad6', r: Math.sin(t * 3) > 0 ? '#ff5a4a' : '#7a2f2a' });
+      if (p && !rolling && t % 7 < 1.1) { px(c, st.pal + 6, G - 15, 1, 2, '#7fe0ff'); px(c, st.pal + 8, G - 17, 1, 2, '#7fe0ff'); } // beep
       // the saber lights the deck
       if (p && !mini) { c.globalAlpha = 0.3; px(c, catX() + p.dir * 8 - 6, G, 13, 1, '#5cb8ff'); px(c, catX() + p.dir * 8 - 3, G + 1, 7, 1, '#5cb8ff'); c.globalAlpha = 1; }
     },
@@ -1161,6 +1169,14 @@
     '.......kkk...................kkk....',
   ];
   const RV_PAL = { w: '#fbf6e6', c: '#e6dcc0', b: '#31515e', l: '#9fd0d8', d: '#c9bb98', o: '#d9862e', r: '#a8482a', k: '#26221e', g: '#8f8a80', y: '#ffe27a' };
+  // Meowch's young partner: beanie, baggy hoodie, jeans. Faces right.
+  const KID = {
+    sit: ['...f.bb.f.', '...fbbbbf.', '...BBBBBB.', '...fefeff.', '...ffffff.', '..hhhhhh..', '..hhyyhh..', '.fhhyyhh..', 'f.jjjjjj..', '.ffss.ss..'],
+    walk1: ['......f.bb.f', '......fbbbbf', 'f.....BBBBBB', 'f.....fefeff', '.f....ffffff', '.hhhhhhhhh..', '.hhhyyhhhh..', '.hhhhhhhhh..', '.jj.....jj..', '.ss.....ss..'],
+    walk2: ['......f.bb.f', '......fbbbbf', '......BBBBBB', 'ff....fefeff', '..f...ffffff', '.hhhhhhhhh..', '.hhhyyhhhh..', '.hhhhhhhhh..', '..jj...jj...', '..ss...ss...'],
+  };
+  const KID_PAL = { f: '#f7d9ae', b: '#30343f', B: '#4d5464', e: '#2468b8', h: '#c2322e', y: '#ffd23f', j: '#3f5788', s: '#f7f5ee' };
+  const YO = ['#.#.###.#', '#.#.#.#.#', '.#..#.#.#', '.#..#.#..', '.#..###.#'];
   const LETTERS = { M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'], e: ['.....', '.##..', '####.', '#....', '.###.'], O: ['.###.', '#...#', '#...#', '#...#', '.###.'], w: ['.....', '#...#', '#.#.#', '#.#.#', '.#.#.'] };
   const mesa = (x, from, seed) => { // flat tops with steep sides
     const v = Math.sin(x * 0.034 + seed) + 0.45 * Math.sin(x * 0.081 + seed * 2);
@@ -1247,6 +1263,20 @@
       if (q >= 0) {
         const x = q * (w + 24) - 12, r = mini ? 2 : 4, y = G - r - Math.abs(Math.sin(q * 15)) * (mini ? 4 : 9);
         for (let i = 0; i < 26; i++) { const a = i * 2.4 + q * 26, d = r * (0.45 + 0.6 * rnd(i)); px(c, x + Math.cos(a) * d, y + Math.sin(a) * d, 1, 1, i % 3 ? '#9a6a36' : '#6f4a24'); }
+      }
+      // the kitten tags along behind Meowch, and has one thing to say
+      const step = follow(16, 0.85);
+      if (st.pal != null) {
+        const moving = Math.abs(step) > 0.15, pose = moving ? (Math.floor(t * 8) % 2 ? 'walk1' : 'walk2') : 'sit', cx = catX();
+        const flip = moving ? step < 0 : st.pal > cx; // looks up at Meowch when sitting
+        const x = R(st.pal), rows = KID[pose];
+        sprite(c, rows, x - 5, G - rows.length, KID_PAL, flip);
+        if (!moving && Math.sin(t * 0.9) > 0.985) px(c, x + (flip ? -3 : -1), G - 7, 4, 1, KID_PAL.f); // blink
+        if (!moving && t % 9 < 1.7) {
+          const up = G - rows.length - 9;
+          px(c, x - 6, up, 13, 8, '#0c0f08'); px(c, x, up + 8, 2, 1, '#0c0f08');
+          sprite(c, YO, x - 4, up + 2, { '#': '#f7f5ee' });
+        }
       }
       // dust on the breeze
       for (let i = 0; i < w * 0.14; i++) { c.globalAlpha = 0.45; px(c, (rnd(i + 70) * w + t * (9 + rnd(i) * 14)) % w, h - 1 - rnd(i + 30) * (mini ? 8 : 24), 2, 1, '#f4d494'); }
