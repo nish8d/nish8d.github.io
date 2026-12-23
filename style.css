@@ -136,6 +136,18 @@
   --pet: #ffcf9a;
   --bowl: #3f7fd9;
 }
+[data-theme="cyberpunk"] {
+  --bg: #0a0612;
+  --fg: #e8e0fa;
+  --accent: #ff5aa8;
+  --prompt: #2de2e6;
+  --bright: #ffffff;
+  --dim: #9080b4;
+  --err: #ffcf4a;
+  --glow: rgba(255, 90, 168, 0.4);
+  --pet: #d8d2f2;
+  --bowl: #f2b632;
+}
 
 :root {
   --font: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;

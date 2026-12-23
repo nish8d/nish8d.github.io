@@ -55,8 +55,8 @@
   const PROJECT_IDS = Object.keys(c.projects);
   const LINK_TARGETS = ['github', 'linkedin', 'resume', 'email'].concat(PROJECT_IDS, PROJECT_IDS.filter((id) => c.projects[id].demo).map((id) => id + '-demo'));
   const COLORS = ['green', 'amber', 'dracula', 'mono'];
-  const SCENES = ['dune', 'christmas', 'summer', 'rain', 'odyssey', 'starwars', 'dc']; // colors plus a pixel scene, see scenes.js
-  const THEME_ALIASES = { dccomics: 'dc', flash: 'dc', theflash: 'dc' };
+  const SCENES = ['dune', 'christmas', 'summer', 'rain', 'odyssey', 'starwars', 'dc', 'cyberpunk']; // colors plus a pixel scene, see scenes.js
+  const THEME_ALIASES = { dccomics: 'dc', flash: 'dc', theflash: 'dc', cyber: 'cyberpunk' };
   const THEMES = COLORS.concat(SCENES);
 
   // Original ASCII cat peeking over the edge, with a speech bubble. The eyes are

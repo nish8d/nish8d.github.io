@@ -876,7 +876,157 @@
     },
   };
 
-  const SCENES = { dune: DUNE, christmas: CHRISTMAS, summer: SUMMER, rain: RAIN, odyssey: ODYSSEY, starwars: STARWARS, dc: DC };
+  // ==== CYBERPUNK ====
+  const NEON = ['#ff3d9a', '#2de2e6', '#f9e04b', '#9d5cff', '#ff7a3d'];
+  const HOLO = [
+    '##........##',
+    '###......###',
+    '############',
+    '#..........#',
+    '#..ll..rr..#',
+    '#..ll..rr..#',
+    '#..........#',
+    '#....##....#',
+    '#..#.##.#..#',
+    '#...#..#...#',
+    '.#........#.',
+    '..########..',
+  ];
+  // Made-up characters: a random but mirrored 5 x 5 pattern reads as signage from a distance.
+  function glyph(c, x, y, seed, col) {
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (rnd(seed * 31 + j * 7 + i) > 0.42) { px(c, x + i, y + j, 1, 1, col); px(c, x + 4 - i, y + j, 1, 1, col); }
+  }
+  const mirror = document.createElement('canvas');
+  const CYBERPUNK = {
+    ground: () => (mini ? 4 : 11),
+    still(c) {
+      st.win = [];
+      sky(c, ['#06031a', '#120a38', '#33125e', '#731c78', '#c92f7c'], 0, G);
+      if (mini) { skyline(c, 33, G, 5, 9, '#150b2e', '#2a7f96'); st.signs = [0.12, 0.34, 0.58, 0.83].map((k, i) => ({ x: R(w * k), y: G - 9, n: 1, col: NEON[i], seed: i + 3 })); return; }
+      skyline(c, 41, G - 14, 70, 60, '#2a1454', '#5a3f9c');
+      // a megatower that narrows as it climbs, with light strips
+      const tx = st.tower = R(w * 0.64), top = st.top = G - R(clamp(h * 0.42, 74, 120));
+      [[13, 0], [10, 0.45], [7, 0.75]].forEach(([half, from]) => {
+        const y1 = G - 6 - R((G - 6 - top) * from);
+        px(c, tx - half, top + (half === 7 ? 0 : half === 10 ? 12 : 30), half * 2 + 1, y1 - top, '#1b0d3a');
+      });
+      px(c, tx, top - 12, 1, 12, '#1b0d3a');
+      for (let y = top + 34; y < G - 12; y += 3) for (let x = -11; x < 12; x += 2) if (rnd(x * 9 + y * 5) > 0.6) px(c, tx + x, y, 1, 1, rnd(x + y * 3) > 0.7 ? '#f9b8dc' : '#6a4fb0');
+      px(c, tx - 13, top + 30, 1, G - top - 36, '#2de2e6'); px(c, tx + 13, top + 30, 1, G - top - 36, '#ff3d9a');
+      skyline(c, 33, G - 3, 26, 34, '#150b2e', '#2a7f96');
+      // elevated track
+      const ry = st.rail = G - 27;
+      px(c, 0, ry, w, 2, '#0d0620'); px(c, 0, ry, w, 1, '#4a2f80');
+      for (let x = 10; x < w; x += 34) px(c, x, ry + 2, 3, 26, '#0d0620');
+      // neon signs down the fronts of the buildings
+      st.signs = [];
+      for (let i = 0, x = R(w * 0.2); x < w - 34; x += 19 + R(rnd(i + 60) * 14), i++) st.signs.push({ x, y: G - 58 - R(rnd(i + 70) * 22), n: 3 + R(rnd(i + 80)), col: NEON[i % 5], seed: i + 3 });
+      // pavement
+      px(c, 0, G - 3, w, 3, '#241540'); px(c, 0, G - 3, w, 1, '#5a3a94');
+      // ramen stall
+      const sx = st.stall = w - 25;
+      px(c, sx, G - 21, 24, 21, '#1a0e2c'); px(c, sx + 2, G - 16, 20, 8, '#ffb65c'); px(c, sx + 2, G - 16, 20, 1, '#ffe0a0');
+      px(c, sx + 5, G - 14, 3, 6, '#5a2a3c'); px(c, sx + 5, G - 15, 3, 2, '#f3c39a'); px(c, sx + 4, G - 17, 5, 2, '#f4f0ff'); // the cook
+      px(c, sx + 13, G - 10, 6, 2, '#e8e0fa'); // pot
+      px(c, sx - 1, G - 8, 26, 2, '#7a3f4e'); px(c, sx + 1, G - 6, 22, 6, '#3a1a3c');
+      for (let i = 0; i < 26; i++) px(c, sx - 1 + i, G - 22, 1, i % 4 < 2 ? 5 : 4, i % 4 < 2 ? '#e0344a' : '#f4e6d8');
+      [3, 10, 17].forEach((x) => { px(c, sx + x, G - 5, 3, 1, '#a87a9a'); px(c, sx + x + 1, G - 4, 1, 4, '#6a4a70'); });
+    },
+    move(c, t) {
+      st.win.forEach(([x, y], i) => { if (Math.sin(t * 0.4 + i * 3) > 0.3) px(c, x, y, 1, 2, '#1c1140'); });
+      // signs glow, and breathe slowly
+      st.signs.forEach((b, i) => {
+        const hh = b.n * 7 + 1, on = 0.72 + 0.28 * Math.sin(t * 0.9 + i * 1.7);
+        c.globalAlpha = 0.16 * on; px(c, b.x - 3, b.y - 3, 13, hh + 6, b.col);
+        c.globalAlpha = 1; px(c, b.x, b.y, 7, hh, '#12081f');
+        c.globalAlpha = on;
+        for (let k = 0; k < b.n; k++) glyph(c, b.x + 1, b.y + 1 + k * 7, b.seed * 10 + k, b.col);
+        if (!mini) { px(c, b.x - 1, b.y - 1, 9, 1, b.col); px(c, b.x - 1, b.y + hh, 9, 1, b.col); }
+      });
+      c.globalAlpha = 1;
+      if (!mini) {
+        if (Math.sin(t * 2) > 0) px(c, st.tower, st.top - 13, 1, 1, '#ff4a5a');
+        // the hologram: a giant cat looking over the city, winking now and then
+        const z = w > 150 ? 3 : 2, hx = R(clamp(w * 0.36, 30, 110)), hy = R(h * 0.2 + Math.sin(t * 0.7) * 2);
+        const wink = t % 6 > 5.4, roll = Math.floor(t * 5) % 4;
+        const base = G - 40;
+        for (let k = 0; k < base - hy - 12 * z; k += 2) { // projector light
+          const half = R(z * 7 * (1 - k / (base - hy)));
+          c.globalAlpha = 0.1; px(c, hx - half, hy + 12 * z + k, half * 2, 1, '#2de2e6');
+        }
+        for (let j = 0; j < 12 * z; j++) {
+          const slip = (j + R(t * 7)) % 41 === 0 ? 2 : 0; // one line out of place, drifting down
+          for (let i = 0; i < 12; i++) {
+            const ch = HOLO[Math.floor(j / z)][i];
+            const lit = ch === '#' || (ch === 'l' || ch === 'r') && !(wink && ch === 'r' && Math.floor(j / z) === 4);
+            c.globalAlpha = lit ? ((j + roll) % 4 === 0 ? 0.45 : 0.9) : j > 2 * z && j < 11 * z && i > 0 && i < 11 ? 0.12 : 0;
+            if (c.globalAlpha) px(c, hx - 6 * z + i * z + slip, hy + j, z, 1, ch === '#' ? '#2de2e6' : lit ? '#ff7ac0' : '#2de2e6');
+          }
+        }
+        c.globalAlpha = 1;
+      }
+      // flying traffic, one direction per lane
+      const lanes = mini ? [[4, 1, 30]] : [[h * 0.5, 1, 26], [h * 0.555, -1, 19], [h * 0.61, 1, 34]];
+      lanes.forEach(([y, dir, v], l) => {
+        const cars = mini ? 3 : Math.max(2, R(w / 45));
+        for (let i = 0; i < cars; i++) {
+          const run = w + 40, q = (rnd(i + l * 9) * run + t * v * (0.85 + rnd(i + l * 5) * 0.3)) % run;
+          const x = dir > 0 ? q - 20 : w + 20 - q, yy = y + Math.sin(t * 1.2 + i * 2) * 1.2;
+          for (let k = 1; k < 9; k++) { c.globalAlpha = 0.5 * (1 - k / 9); px(c, x - dir * (3 + k), yy, 1, 1, '#ff3d5a'); }
+          c.globalAlpha = 1;
+          px(c, x - 3, yy, 7, 2, '#2b1d4c'); px(c, x - 1, yy - 1, 3, 1, NEON[(i + l) % 5]);
+          px(c, x + dir * 4, yy, 1, 1, '#fff6d0'); px(c, x - dir * 3, yy, 1, 1, '#ff3d5a');
+          c.globalAlpha = 0.25; px(c, dir > 0 ? x + 5 : x - 8, yy, 4, 1, '#fff6d0'); c.globalAlpha = 1;
+        }
+      });
+      if (!mini) {
+        // maglev
+        const p = event(t, 13, 3.6, 9);
+        if (p >= 0) {
+          const len = 74, x0 = p * (w + len * 2) - len, y = st.rail - 7;
+          for (let i = 0; i < len; i++) {
+            const nose = i > len - 7 ? i - (len - 7) : 0;
+            px(c, x0 + i, y + nose * 0.6, 1, 6 - nose * 0.6, i % 25 === 24 ? '#4a3a70' : '#c9c2e8');
+            if (i % 25 !== 24 && i % 5 < 3 && !nose) px(c, x0 + i, y + 1, 1, 2, '#ffd98a');
+          }
+          px(c, x0, y + 4, len - 4, 1, '#ff3d9a'); px(c, x0, y + 6, len, 1, '#2de2e6');
+        }
+        // steam from the stall, and its lantern
+        for (let i = 0; i < 5; i++) { const k = (t * 0.35 + i / 5) % 1; c.globalAlpha = 0.45 * (1 - k); disc(c, st.stall + 16 + Math.sin(k * 6 + i) * 2, G - 13 - k * 17, k > 0.5 ? 1 : 0, '#f4e6f4'); }
+        c.globalAlpha = 0.25; disc(c, st.stall - 3, G - 16, 4, '#ff5a3d'); c.globalAlpha = 1;
+        px(c, st.stall - 4, G - 18, 3, 4, '#ff6a4a'); px(c, st.stall - 3, G - 21, 1, 3, '#3a1a3c');
+      }
+      // wet street: everything above, upside down, squashed and rippling
+      const deep = Math.min(G, (h - G) * 5 + 4), m = mirror.getContext('2d'); // copy that strip once, then draw its rows
+      if (mirror.width !== w || mirror.height !== deep) { mirror.width = w; mirror.height = deep; }
+      m.drawImage(c.canvas, 0, G - deep, w, deep, 0, 0, w, deep);
+      for (let y = 0; y < h - G; y++) {
+        const from = G - 4 - y * (mini ? 3 : 5);
+        if (from < G - deep) break;
+        px(c, 0, G + y, w, 1, '#0b0618');
+        c.globalAlpha = 0.8 - (y / (h - G)) * 0.25;
+        c.drawImage(mirror, 0, from - (G - deep), w, 1, R(Math.sin(y * 1.3 + t * 1.6) * 1.4), G + y, w, 1);
+        c.globalAlpha = 1;
+      }
+      if (!mini) st.signs.forEach((b, i) => { // each sign's color pooling on the ground
+        for (let y = 1; y < h - G; y++) {
+          const half = 2 + y * 0.7 + Math.sin(y * 1.9 + t * 1.8 + i) * 1.5;
+          c.globalAlpha = 0.34 * (0.72 + 0.28 * Math.sin(t * 0.9 + i * 1.7)) * (y % 2 ? 1 : 0.55);
+          px(c, b.x + 3 - half, G + y, R(half * 2), 1, b.col);
+        }
+      });
+      c.globalAlpha = 1;
+      // thin rain
+      const n = R((w * h) / (mini ? 120 : 330));
+      for (let i = 0; i < n; i++) {
+        const y = (rnd(i) * h + t * (80 + rnd(i + 9) * 40)) % h, x = (((rnd(i + 300) * w - y * 0.1) % w) + w) % w;
+        c.globalAlpha = 0.28; px(c, x, y, 1, 3, i % 3 ? '#a9b8ff' : '#ff9ad0');
+      }
+      c.globalAlpha = 1;
+    },
+  };
+
+  const SCENES = { dune: DUNE, christmas: CHRISTMAS, summer: SUMMER, rain: RAIN, odyssey: ODYSSEY, starwars: STARWARS, dc: DC, cyberpunk: CYBERPUNK };
 
   // ==== COSTUMES ====
   // Where the head is in each cat pose: x/y of the left ear tip, then the face's left edge and eye row.
@@ -966,6 +1116,21 @@
     px(c, ex - 1, y - 1, 3, 3, '#ffffff'); px(c, ex + 1, y - 1, 1, 1, '#f0a800'); px(c, ex, y, 1, 1, '#f0a800'); px(c, ex - 1, y + 1, 1, 1, '#f0a800');
   };
 
+  WEAR.cyberpunk = (c, [hx, hy, fx, ey], pose, rows) => {
+    suit(c, ey, pose, rows, (x, y) => {
+      if (WALKING[pose] ? y > 9 && x > 9 : y === 11 && x > 11) return '#c4d0e4'; // chrome leg
+      if (y === (pose === 'stretch' ? 5 : ey + 2)) return '#ff3d9a'; // collar
+      if (y === 9 && pose !== 'sleep') return '#2de2e6';
+      return (x * 3 + y) % 8 === 0 ? '#7a66c4' : '#4f3f92';
+    });
+    const asleep = pose === 'sleep';
+    px(c, hx + 1, hy, 3, 1, '#ff3d9a'); px(c, hx + 1, hy - 1, 3, 1, '#ff3d9a'); px(c, hx, hy - 2, 3, 1, '#ff7ac0'); px(c, hx - 1, hy - 3, 2, 1, '#ff7ac0'); // mohawk, swept back
+    c.globalAlpha = asleep ? 0.12 : 0.3; px(c, fx - 1, ey - 1, 8, 3, '#2de2e6'); c.globalAlpha = 1; // visor glow
+    px(c, fx, ey, 6, 1, asleep ? '#1b6f7a' : '#2de2e6');
+    px(c, fx - 1, ey, 1, 1, '#1a1030');
+    if (!asleep) px(c, fx + 3, ey, 2, 1, '#e6ffff');
+  };
+
   // ==== size, loop, and what pet.js may ask ====
   function resize() {
     const want = SCENES[root.dataset.theme] ? root.dataset.theme : null;
@@ -1031,7 +1196,7 @@
     name: () => name,
     lift: () => (h - G + bob) * s,
     pace: () => (SCENES[name].pace ? SCENES[name].pace() : 1), // walking speed, 1 = normal
-    headroom: () => (name === 'rain' ? 11 : name === 'christmas' ? 3 : 0), // speech bubbles go above hats
+    headroom: () => (name === 'rain' ? 11 : name === 'christmas' || name === 'cyberpunk' ? 3 : 0), // speech bubbles go above hats
     range([a, b]) {
       const r = SCENES[name].range ? SCENES[name].range() : [mini ? 0 : R(edgeW() * 0.7), w]; // not in the faded edge
       const lo = Math.max(a, left + r[0] * s), hi = Math.min(b, left + r[1] * s);

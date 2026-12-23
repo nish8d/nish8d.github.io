@@ -279,7 +279,7 @@ test('projects: the demo link never wraps, wide or narrow', () => {
 });
 
 test('special themes: listed, settable, completed', () => {
-  assert.deepStrictEqual(P.SCENES, ['dune', 'christmas', 'summer', 'rain', 'odyssey', 'starwars', 'dc']);
+  assert.deepStrictEqual(P.SCENES, ['dune', 'christmas', 'summer', 'rain', 'odyssey', 'starwars', 'dc', 'cyberpunk']);
   const list = textOf(P.run('theme'));
   const help = textOf(P.run('help'));
   for (const n of P.SCENES) {
@@ -294,6 +294,7 @@ test('special themes: listed, settable, completed', () => {
 test('special themes: other spellings', () => {
   for (const s of ['star wars', 'star-wars', 'Star Wars', 'starwars']) assert.strictEqual(P.run('theme ' + s).theme, 'starwars', s);
   for (const s of ['dc comics', 'flash', 'the flash', 'DC']) assert.strictEqual(P.run('theme ' + s).theme, 'dc', s);
+  for (const s of ['cyberpunk', 'Cyber Punk', 'cyber']) assert.strictEqual(P.run('theme ' + s).theme, 'cyberpunk', s);
   assert.strictEqual(P.run('theme star').theme, undefined);
 });
 
