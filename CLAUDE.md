@@ -23,4 +23,4 @@ Plain HTML/CSS/JS with no build step or dependencies. Read `docs/design.md` for 
 - Keep phone numbers out of the site text (a test checks this).
 - Keep the look minimal. The desktop layout is settled, so phone fixes must not change it.
 - `cat` is only for files and projects. Meowch's commands are `stats`, `hi`, `pet`, `feed` and `play`, in their own help section.
-- After the startup `whoami`, show only the `help` chip.
+- After the startup `whoami`, show only the `help` and `themes` chips, plus the one-line note about special themes.

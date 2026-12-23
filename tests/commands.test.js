@@ -227,9 +227,12 @@ test('cat mood follows time since last fed', () => {
   assert.strictEqual(P.catMood({ lastFed: now - 4 * 24 * h, now }), 'grumpy');
 });
 
-test('whoami offers only help', () => {
+test('whoami offers help and themes, with a note about the special ones', () => {
   const chipsOut = segs(P.run('whoami')).filter((s) => s.type === 'cmd').map((s) => s.text);
-  assert.deepStrictEqual(chipsOut, ['help']);
+  assert.deepStrictEqual(chipsOut, ['help', 'themes']);
+  assert.match(textOf(P.run('whoami')), /new: special themes/);
+  assert.deepStrictEqual(P.run('themes'), P.run('theme')); // the chip lists them all
+  assert.strictEqual(P.run('themes dune').theme, 'dune');
 });
 
 test('hi makes Meowch wave, listed under Meowch', () => {

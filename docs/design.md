@@ -125,7 +125,8 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   sparkles, then "high five!". It's in help's Meowch section and in `stats`. The cat always faces right for this: `allowedRange` keeps room there.
 - **`hi`** (also `hello`, `hey`): Meowch waves. Alternates sprites `hi5` (paw up) and `wave2` (paw dipped)
   every 220 ms for ~1.3 s, with a "hi!" bubble. No prop, no hearts, not counted in stats.
-- After `whoami` at startup, the only suggestion chip is `[help]`. Help's Meowch section is introduced
+- After `whoami` at startup, the only suggestion chips are `[help]` and `[themes]` (since 2026-12-23), with a one-line
+  note about the special themes. Help's Meowch section is introduced
   with "Say hi to Meowch - the pixel cat."
 
 ## Special themes (2026-12-23)

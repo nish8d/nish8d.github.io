@@ -124,7 +124,8 @@
         line(t(c.role, 'accent')),
         line(t(c.pitch)),
         blank(),
-        line(t('try: ', 'dim'), cmd('help')),
+        line(t('try: ', 'dim'), ...chips(['help', 'themes'])),
+        line(t('new: special themes, little worlds for Meowch', 'dim')),
       ];
     },
 
@@ -400,7 +401,7 @@
     return out;
   }
 
-  const ALIASES = { meowch: 'stats', hello: 'hi', hey: 'hi', '?': 'help', 'ls-projects': 'projects', work: 'experience', cv: 'resume', 'whoami?': 'whoami' };
+  const ALIASES = { themes: 'theme', meowch: 'stats', hello: 'hi', hey: 'hi', '?': 'help', 'ls-projects': 'projects', work: 'experience', cv: 'resume', 'whoami?': 'whoami' };
   // Public commands (shown in help, Tab-completed). Easter eggs (sudo, rm, exit) stay hidden.
   const COMMANDS = ['help', 'whoami', 'about', 'projects', 'cat', 'experience', 'skills', 'education', 'resume', 'contact', 'open', 'ls', 'neofetch', 'history', 'echo', 'date', 'git', 'kubectl', 'theme', 'clear', 'stats', 'hi', 'pet', 'feed', 'play'];
 
