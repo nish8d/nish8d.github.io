@@ -15,7 +15,7 @@ Plain HTML/CSS/JS with no build step or dependencies. Read `docs/design.md` for 
 - `js/terminal.js`: rendering and input
 - `js/pet.js`: Meowch, the pixel cat
 - `js/moves.js`: what Meowch does for each action (several moves per action, shuffled)
-- `js/scenes.js`: special themes (dune, christmas, summer, rain, odyssey, starwars, dc, cyberpunk, space, breakingbad): pixel scenes and Meowch's costumes
+- `js/scenes.js`: special themes (dune, christmas, summer, rain, odyssey, starwars, dc, cyberpunk, space, breakingbad, xmen, residentevil): pixel scenes and Meowch's costumes
 
 ## Working preferences
 

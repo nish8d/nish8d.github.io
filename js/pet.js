@@ -468,7 +468,7 @@
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // Lets a scene draw things around the cat (the circling ship, rain on the umbrella).
-  P.catPos = () => (cat.visible && cat.mode !== 'away' ? { x: cat.x, dir: cat.dir } : null);
+  P.catPos = () => (cat.visible && cat.mode !== 'away' ? { x: cat.x, dir: cat.dir, asleep: cat.mode === 'sleep' } : null);
 
   // ---- behaviour loop ----
   function pickTarget(range) {

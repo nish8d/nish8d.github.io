@@ -1284,7 +1284,208 @@
     },
   };
 
-  const SCENES = { dune: DUNE, christmas: CHRISTMAS, summer: SUMMER, rain: RAIN, odyssey: ODYSSEY, starwars: STARWARS, dc: DC, cyberpunk: CYBERPUNK, space: SPACE, breakingbad: BREAKINGBAD };
+  // ==== X-MEN ====
+  const STORM = ['...wwww....', '..wwwwwww..', '.wwffff....', 'wwwfefe....', '.w.ffff....', '..kkkkk....', '.ckkykkff..', 'cckkkkk....', 'cc.kkk.....', '.c.kkk.....', '...k.k.....'];
+  const CYCLOPS = ['.f....f.', '.bbbbbb.', '.brrrrb.', '.ffffff.', '..bbbb..', '..byyb..', '..yyyy..', '..bbbb..', '..b..b..', '..y..y..'];
+  const JET = ['kk..................', '.kkk......kkk.......', '..kkkkkkkkkkkkkkkk..', 'okkkkkkkkkkkkkkggkkk', '..kkkkkkkkkkkkkk....', '....kkkkk...........'];
+  const treeline = (x) => st.hz + 5 - 4 * Math.abs(Math.sin(x * 0.19)) - 3 * Math.abs(Math.sin(x * 0.083 + 1));
+  function robot(c, x, top) {
+    const p = '#75408f', d = '#53306e', l = '#9a62b2', b = '#3f4a8c';
+    px(c, x - 17, top + 14, 35, 10, p); px(c, x - 17, top + 14, 35, 1, l); // shoulders
+    px(c, x - 21, top + 16, 8, 34, p); px(c, x + 14, top + 16, 8, 34, d); // arms
+    px(c, x - 21, top + 16, 1, 34, l); px(c, x - 22, top + 40, 10, 9, b); px(c, x + 13, top + 40, 10, 9, b);
+    px(c, x - 11, top + 24, 23, 70, d); px(c, x - 11, top + 24, 3, 70, p); px(c, x - 8, top + 30, 17, 2, b); px(c, x - 8, top + 34, 17, 2, b);
+    disc(c, x, top + 21, 4, '#2a1a40'); st.core = [x, top + 21];
+    px(c, x - 3, top + 11, 7, 3, d);
+    px(c, x - 7, top, 15, 12, p); px(c, x - 7, top, 2, 12, l); px(c, x - 5, top - 2, 11, 2, p); px(c, x - 1, top - 4, 3, 4, l); // head and crest
+    px(c, x - 4, top + 4, 9, 7, '#b99ac8'); px(c, x + 3, top + 4, 2, 7, '#94749f'); px(c, x - 2, top + 9, 5, 1, d);
+    st.eyes = [x, top + 5];
+  }
+  function school(c, x, y, z) { // z: 2 full size, 1 for phones
+    const ww = 20 * z, hh = 7 * z;
+    px(c, x - ww, y - hh, ww * 2, hh, '#5e3a4e'); px(c, x - ww, y - hh, ww * 2, 1, '#8a5a68');
+    for (let i = 0; i < 4 * z; i++) px(c, x - ww + i, y - hh - i, ww * 2 - i * 2, 1, '#2f2140');
+    [-ww + 2 * z, ww - 8 * z].forEach((o) => { px(c, x + o, y - hh - 3 * z, 6 * z, hh + 3 * z, '#6c4456'); for (let i = 0; i < 3 * z; i++) px(c, x + o + i, y - hh - 3 * z - i, 6 * z - i * 2, 1, '#2f2140'); });
+    for (let i = -ww + 3 * z; i < ww - 2; i += 3 * z) for (let k = 0; k < 2; k++) px(c, x + i, y - hh + 1 + k * 3 * z, z, z + (z > 1 ? 1 : 0), (i + k) % 4 ? '#ffd98a' : '#c98a5a');
+    px(c, x - 4 * z, y - hh + z, 8 * z, hh - z, '#73495a'); for (let i = -4; i < 4; i += 2) px(c, x + i * z, y - hh + 2 * z, 1, hh - 2 * z, '#e6cfc0'); // porch columns
+    px(c, x - z, y - 3 * z, 2 * z, 3 * z, '#3a2230'); px(c, x - 5 * z, y - hh + z, 10 * z, 1, '#e6cfc0');
+  }
+  const XMEN = {
+    ground: () => (mini ? 2 : 10),
+    still(c) {
+      st.hz = mini ? 14 : G - R(clamp(h * 0.12, 20, 30));
+      sky(c, ['#15103c', '#3d1f6c', '#8a357c', '#e0655f', '#ffb86a'], 0, st.hz + 4);
+      if (!mini) {
+        stars(c, 36, h * 0.3, '#a596cc');
+        robot(c, R(w * 0.76), st.hz - R(clamp(h * 0.24, 50, 72)));
+      }
+      ridge(c, treeline, '#2a2348');
+      ridge(c, (x) => st.hz + (mini ? 2 : 8) + 2 * Math.sin(x * 0.04 + 1), '#2f5548');
+      st.home = R(clamp(w * 0.38, 26, 90));
+      if (mini) { school(c, R(w * 0.28), G - 1, 1); ridge(c, () => G - 1, '#3f7350'); return; }
+      school(c, st.home, st.hz + 9, 2);
+      ridge(c, (x) => G - 6 + Math.sin(x * 0.05), '#3f7350');
+      for (let i = 0; i < w * 0.8; i++) { const y = G - 5 + rnd(i + 90) * 14; px(c, rnd(i) * w, y, 1, 1 + (i % 2), i % 3 ? '#34624a' : '#5f9465'); }
+      // drive from the front door
+      for (let y = st.hz + 9; y < G - 5; y++) { const k = (y - st.hz - 9) / 14; px(c, st.home - 2 - k * 6, y, 5 + R(k * 12), 1, '#a58a7c'); }
+      // gate pillar with the school crest: a paw
+      const gx = w - 14;
+      px(c, gx, G - 26, 11, 27, '#8d7a80'); px(c, gx, G - 26, 2, 27, '#b3a0a2'); px(c, gx - 1, G - 28, 13, 3, '#a8959a'); px(c, gx + 3, G - 31, 5, 3, '#8d7a80');
+      for (let y = G - 20; y < G; y += 5) px(c, gx, y, 11, 1, '#6d5c66');
+      disc(c, gx + 5, G - 16, 4, '#2f3f86'); sprite(c, PAW, gx + 3, G - 18, { '#': '#ffd23a' });
+      st.scott = [st.home + 27, st.hz + 5];
+      sprite(c, CYCLOPS, st.scott[0] - 4, st.scott[1] - 2, { f: '#e2b184', b: '#2f56b8', r: '#ff3b3b', y: '#ffd23a' });
+    },
+    move(c, t) {
+      if (!mini) {
+        twinkle(c, t, 8, h * 0.25);
+        const [ex, ey] = st.eyes, [bx, by] = st.core, look = R(Math.sin(t * 0.5) * 1.3);
+        px(c, ex - 3 + look, ey, 2, 2, '#ffe27a'); px(c, ex + 2 + look, ey, 2, 2, '#ffe27a');
+        c.globalAlpha = 0.5 + 0.3 * Math.sin(t * 1.6); disc(c, bx, by, 3, '#ff8a5a'); c.globalAlpha = 1; px(c, bx - 1, by - 1, 2, 2, '#ffe6b0');
+        // it sweeps the grounds with a search beam
+        const aim = w * 0.45 + Math.sin(t * 0.5) * w * 0.3;
+        for (let k = 0; k < 1; k += 0.012) { const x = ex + (aim - ex) * k, y = ey + 2 + (G - 6 - ey) * k, half = 1 + k * 7; for (let i = -R(half); i <= half; i++) if (bayer(R(x) + i, R(y)) < 0.1) px(c, x + i, y, 1, 1, '#ffe9a0'); }
+        // jet
+        const j = event(t, 21, 5, 12);
+        if (j >= 0) { const x = j * (w + 60) - 30, y = h * 0.16 - j * 8; for (let i = 0; i < 14; i++) { c.globalAlpha = 0.4 * (1 - i / 14); px(c, x - 12 - i * 2, y + 1, 2, 1, '#ffd0a0'); } c.globalAlpha = 1; sprite(c, JET, x - 10, y - 2, { k: '#1a1c34', g: '#7fc4e8', o: '#ff9a4a' }); }
+        // Storm, riding the wind; one slow swell of lightning when she calls it
+        const sx = R(w * 0.42 + Math.sin(t * 0.4) * 7), sy = R(h * 0.36 + Math.sin(t * 0.9) * 3), z = event(t, 18, 1.8, 11);
+        [[-9, 0, 5], [0, -2, 7], [10, 0, 5]].forEach(([o, u, r]) => disc(c, sx + o, sy - 22 + u, r, '#4a3a70'));
+        if (z >= 0) {
+          c.globalAlpha = Math.sin(z * Math.PI) * 0.8;
+          for (let k = 1, x = sx + 8, y = sy - 17; k <= 9; k++) {
+            const u = k / 9, j = k < 9 ? 6 : 0, nx = sx + 8 + (ex - sx - 8) * u + (rnd(k + 4) - 0.5) * j, ny = sy - 17 + (ey - 6 - sy + 17) * u + (rnd(k + 14) - 0.5) * j;
+            line(c, x, y, nx, ny, '#eaf0ff'); x = nx; y = ny;
+          }
+          c.globalAlpha = 1;
+        }
+        sprite(c, STORM, sx - 5, sy - 5, { w: '#ffffff', f: '#8a5a3c', e: '#dff2ff', k: '#1f1f38', y: '#ffd23a', c: '#b9bfe0' });
+        // Cyclops lets one go
+        const q = event(t, 12, 1.5, 8.5);
+        if (q >= 0) {
+          const [cx, cy] = st.scott, reach = clamp(q / 0.25, 0, 1), fade2 = q > 0.75 ? (1 - q) / 0.25 : 1;
+          const tx = cx + 3 + (bx - cx - 3) * reach, ty = cy + (by - cy) * reach;
+          c.globalAlpha = 0.35 * fade2; line(c, cx + 3, cy - 1, tx, ty - 1, '#ff3b3b', 3);
+          c.globalAlpha = fade2; line(c, cx + 3, cy, tx, ty, '#ffb0a0');
+          if (reach === 1) for (let i = 0; i < 12; i++) { const a = rnd(i) * TAU, d = 2 + ((q * 7 + rnd(i + 5)) % 1) * 9; px(c, bx + Math.cos(a) * d, by + Math.sin(a) * d, 1, 1, i % 2 ? '#ffe27a' : '#ff7a4a'); }
+          c.globalAlpha = 1;
+        }
+      }
+      // leaves on the wind
+      for (let i = 0; i < w * (mini ? 0.06 : 0.12); i++) {
+        const y = (rnd(i + 8) * h + t * (3 + rnd(i) * 4)) % h, x = (rnd(i + 50) * w + t * 7 + Math.sin(t * 1.4 + i) * 4) % w;
+        px(c, x, y, i % 3 ? 1 : 2, 1, i % 2 ? '#e08a4a' : '#c9583f');
+      }
+    },
+  };
+
+  // ==== RESIDENT EVIL ====
+  const ZOMBIE = {
+    a: ['..f..f......', '..ffff......', '..fefe......', '..fffm......', '...ttttfff..', '...tft......', '...ttttfff..', '...ttt......', '...p.p......', '..pp.pp.....'],
+    b: ['...f..f.....', '...ffff.....', '...fefe.....', '...fffm.....', '...ttttfff..', '...tft......', '...tttt.fff.', '...ttt......', '...pp.......', '...pp.p.....'],
+  };
+  function deadTree(c, x, y, size, col) {
+    const arm = (x0, y0, a, len, thick, n) => {
+      const x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len;
+      line(c, x0, y0, x1, y1, col, thick);
+      if (n) { arm(x1, y1, a - 0.5 - rnd(n + x) * 0.3, len * 0.7, Math.max(1, thick - 1), n - 1); arm(x1, y1, a + 0.45 + rnd(n + y) * 0.3, len * 0.66, Math.max(1, thick - 1), n - 1); }
+    };
+    arm(x, y, -Math.PI / 2 - 0.1, size, 3, 4);
+  }
+  function manor(c, x, y) {
+    const wall = '#1b2025', roof = '#101417', edge = '#39424a';
+    px(c, x - 30, y - 24, 60, 24, wall); px(c, x - 30, y - 24, 60, 1, edge);
+    for (let i = 0; i < 11; i++) px(c, x - 32 + i * 1.6, y - 24 - i, 64 - R(i * 3.2), 1, roof);
+    [[-30, 42], [18, 36], [-6, 46]].forEach(([o, tall], k) => {
+      px(c, x + o, y - tall, 12, tall, wall); px(c, x + o, y - tall, 1, tall, edge);
+      for (let i = 0; i < 12; i++) px(c, x + o - 1 + i * 0.6, y - tall - i, 14 - R(i * 1.2), 1, roof);
+      px(c, x + o + 5, y - tall - 15, 1, 4, edge);
+      px(c, x + o + 4, y - tall + 5, 4, 6, k === 1 ? '#e8b85a' : '#0c0f12'); px(c, x + o + 5, y - tall + 5, 1, 6, roof);
+      px(c, x + o + 4, y - tall + 17, 4, 5, k === 2 ? '#c9964a' : '#0c0f12');
+    });
+    [-15, 9].forEach((o) => px(c, x + o, y - 17, 4, 6, o > 0 ? '#e8b85a' : '#0c0f12')); px(c, x + 13, y - 9, 3, 5, '#0c0f12');
+    px(c, x - 4, y - 9, 8, 9, '#4a3020'); px(c, x, y - 9, 1, 9, '#22150e'); px(c, x - 6, y - 11, 12, 2, edge); px(c, x - 7, y - 1, 14, 2, '#4a525a');
+    st.window = [x + 9, y - 17];
+  }
+  const RESIDENTEVIL = {
+    ground: () => (mini ? 2 : 10),
+    still(c) {
+      st.hz = mini ? 13 : G - R(clamp(h * 0.1, 18, 28));
+      sky(c, ['#07090c', '#0f161b', '#1a2629', '#2c3b38', '#43534a'], 0, st.hz + 4);
+      if (!mini) {
+        const r = R(clamp(w * 0.13, 11, 24)), mx = R(w * 0.68), my = R(h * 0.24);
+        for (let k = 4; k > 0; k--) { c.globalAlpha = 0.06; disc(c, mx, my, r + k * 5, '#d8e0c0'); }
+        c.globalAlpha = 1; disc(c, mx, my, r, '#cfd2b4'); disc(c, mx - 1, my - 1, r - 2, '#e2e3c8');
+        [[-0.4, -0.2, 3], [0.3, 0.35, 4], [0.1, -0.5, 2], [-0.3, 0.5, 2]].forEach(([a, b, q]) => disc(c, mx + a * r, my + b * r, q, '#c3c6a6'));
+      }
+      ridge(c, (x) => st.hz - 3 * Math.abs(Math.sin(x * 0.17)) - 4 * Math.sin(x * 0.03 + 0.5), '#141b1c');
+      if (!mini) manor(c, R(clamp(w * 0.42, 42, 110)), st.hz + 6);
+      ridge(c, (x) => st.hz + (mini ? 0 : 5) + Math.sin(x * 0.05), '#20291f');
+      if (!mini) {
+        deadTree(c, w - 9, G - 4, 15, '#0d1112');
+        for (let i = 0; i < w / 26; i++) { // headstones
+          const x = R(i * 26 + 12 + rnd(i + 3) * 12), y = R(st.hz + 12 + rnd(i + 13) * 4), tall = 7 + R(rnd(i) * 3);
+          px(c, x, y - tall, 6, tall, '#4a5450'); px(c, x + 1, y - tall - 1, 4, 1, '#4a5450'); px(c, x, y - tall, 1, tall, '#6b7770'); px(c, x + 2, y - tall + 2, 2, 1, '#2f3734'); px(c, x + 1, y - tall + 4, 4, 1, '#2f3734');
+        }
+      } else [0.16, 0.42, 0.74].forEach((k) => { const x = R(w * k); px(c, x, G - 8, 5, 7, '#4a5450'); px(c, x + 1, G - 9, 3, 1, '#6b7770'); });
+      const y0 = G - (mini ? 1 : 3);
+      ridge(c, () => y0, '#33372f'); px(c, 0, y0, w, 1, '#50564a');
+      for (let i = 0; i < w * 0.5; i++) px(c, rnd(i) * w, y0 + 1 + rnd(i + 40) * (h - y0), 3 + R(rnd(i + 8) * 3), 1, i % 2 ? '#282c26' : '#444a3e'); // cobbles
+      if (mini) return;
+      // a safe spot: typewriter and lamp on a little table
+      const x = st.safe = clamp(R(w * 0.3), 24, 64);
+      px(c, x - 10, G - 9, 21, 2, '#7a4e30'); px(c, x - 9, G - 7, 2, 8, '#573620'); px(c, x + 8, G - 7, 2, 8, '#573620');
+      px(c, x - 7, G - 14, 10, 5, '#2b2f33'); px(c, x - 6, G - 12, 8, 1, '#8b9298'); px(c, x - 5, G - 18, 6, 4, '#ece6d2'); px(c, x - 4, G - 16, 4, 1, '#8a857c'); px(c, x - 8, G - 15, 12, 1, '#4a5056');
+      px(c, x + 6, G - 13, 3, 4, '#b98a3c');
+      // herbs in pots
+      [[w - 27, '#5fae4a'], [w - 19, '#c9483f']].forEach(([hx, col]) => { px(c, hx, G - 4, 6, 5, '#9a5534'); px(c, hx - 1, G - 5, 8, 1, '#b86c44'); px(c, hx + 2, G - 11, 1, 6, '#3f7a34'); [[0, -8], [4, -9], [1, -12], [4, -12], [-1, -10]].forEach(([a, b]) => px(c, hx + a, G + b, 2, 2, col)); });
+    },
+    spot: () => (mini ? null : st.safe + 22),
+    move(c, t) {
+      const p = P.catPos && P.catPos(), cx = catX();
+      if (!mini) {
+        // someone, or something, passes behind the lit window
+        const v = event(t, 11, 3, 6), [wx, wy] = st.window;
+        if (v >= 0) { const o = R(v * 6) - 1; for (let i = 0; i < 2; i++) if (o + i >= 0 && o + i < 4) px(c, wx + o + i, wy + 1, 1, 5, '#2a1c10'); }
+        // crows: two sit in the tree, now and then one goes round the moon
+        const f = event(t, 19, 7, 14);
+        if (f >= 0) { const x = w + 8 - f * (w + 20), y = h * 0.4 - Math.sin(f * Math.PI) * h * 0.16, up = Math.floor(t * 6) % 2; px(c, x - 1, y, 4, 2, '#07090a'); px(c, x - 3, y - up * 2, 3, 1, '#07090a'); px(c, x + 3, y - up * 2, 3, 1, '#07090a'); }
+        [[w - 21, G - 41], [w - 6, G - 47]].forEach(([x, y], i) => { px(c, x, y, 4, 2, '#07090a'); px(c, x - 1, y - 1, 2, 2, '#07090a'); px(c, x + 3, y + 1, 2, 1, '#07090a'); if (Math.sin(t * 0.8 + i * 2) > -0.8) px(c, x - 1, y - 1, 1, 1, '#ff5a4a'); });
+      }
+      // fog in layers, behind everyone
+      c.globalAlpha = 0.45;
+      for (let l = 0; l < (mini ? 1 : 3); l++) for (let x = 0; x < w; x++) {
+        const y = (mini ? G - 5 : st.hz + 3 + l * 7) + Math.sin(x * 0.05 + t * (0.25 + l * 0.12) + l * 2) * 2.5, thick = 3 + 2 * Math.sin(x * 0.034 - t * 0.2 + l);
+        for (let k = 0; k < thick; k++) if (bayer(x + R(t * 2), R(y) + k) < 0.3) px(c, x, y + k, 1, 1, '#9fb0a4');
+      }
+      c.globalAlpha = 1;
+      // Meowch's flashlight
+      const on = p && !p.asleep, dir = p ? p.dir : 1, x0 = cx + dir * 9, reach = mini ? 46 : 52;
+      if (on) for (let k = 0; k < reach; k++) {
+        const half = 1 + k * 0.19;
+        for (let i = -R(half); i <= half; i++) if (bayer(R(x0) + k * dir + 400, G - 4 + i) < 0.42 * (1 - k / reach) + 0.05) px(c, x0 + k * dir, G - 4 + i, 1, 1, '#ffedb0');
+      }
+      // zombie cats, shuffling about; the light turns them round
+      const count = mini ? 2 : clamp(R(w / 45), 2, 4), base = G - (mini ? 1 : 4);
+      if (!st.dead) st.dead = Array.from({ length: count }, (_, i) => ({ x: w * (0.12 + (i * 0.86) / count), dir: i % 2 ? -1 : 1 }));
+      st.dead.forEach((z, i) => {
+        const ahead = (z.x - x0) * dir, lit = on && ahead > -2 && ahead < reach * 0.85;
+        if (lit) z.dir = dir; else if (z.x < 6) z.dir = 1; else if (z.x > w - 6) z.dir = -1;
+        if (!reduceMotion) z.x = clamp(z.x + z.dir * (lit ? 0.32 : 0.1) * (Math.sin(t * 2.2 + i * 2) > -0.4 ? 1 : 0), 3, w - 3);
+        const rows = Math.floor(t * (lit ? 5 : 1.8) + i) % 2 ? ZOMBIE.a : ZOMBIE.b;
+        sprite(c, rows, z.x - 6, base - rows.length, lit
+          ? { f: '#a9c49a', e: '#ffffff', m: '#3a2a2a', t: i % 2 ? '#a07a5a' : '#7486a8', p: '#5a5f70' }
+          : { f: '#7d957c', e: '#ff5a4a', m: '#1a1414', t: i % 2 ? '#6b5442' : '#4f5f78', p: '#3a3f4a' }, z.dir < 0);
+      });
+      if (!mini) { // lamp on the table
+        const x = st.safe + 7, glow = 0.85 + 0.15 * Math.sin(t * 2.3);
+        for (let r = 13; r > 2; r -= 3) { c.globalAlpha = 0.08 * glow; disc(c, x, G - 16, r, '#ffc86a'); }
+        c.globalAlpha = 1; px(c, x - 1, G - 17, 3, 4, '#ffe2a0'); px(c, x - 1, G - 18, 3, 1, '#b98a3c');
+      }
+    },
+  };
+
+  const SCENES = { dune: DUNE, christmas: CHRISTMAS, summer: SUMMER, rain: RAIN, odyssey: ODYSSEY, starwars: STARWARS, dc: DC, cyberpunk: CYBERPUNK, space: SPACE, breakingbad: BREAKINGBAD, xmen: XMEN, residentevil: RESIDENTEVIL };
 
   // ==== COSTUMES ====
   // Where the head is in each cat pose: x/y of the left ear tip, then the face's left edge and eye row.
@@ -1414,6 +1615,38 @@
     if (ey + 2 < 12) px(c, fx + 2, ey + 2, 1, 1, '#6b4426');
   };
 
+  WEAR.xmen = (c, [hx, hy, fx, ey], pose, rows, blink) => {
+    const blue = '#2f56c8', yellow = '#ffd23a';
+    suit(c, ey, pose, rows, (x, y) => {
+      if (WALKING[pose] ? y > 9 : y === 11 && x > 8) return blue; // boots
+      if (y === ey + 2) return blue; // shoulders
+      if (WALKING[pose] ? y === 9 : y === 9 && pose !== 'sleep') return '#c22f36'; // belt
+      return (WALKING[pose] ? x % 5 === 0 : x === 8) ? '#26262e' : yellow; // stripes down the side
+    });
+    // cowl: yellow, with the tall black fins
+    px(c, fx, ey - 1, 5, 1, yellow); px(c, hx + 1, hy + 1, 3, 1, yellow);
+    px(c, fx, ey, 5, 1, '#17171d');
+    if (pose !== 'sleep' && pose !== 'happy' && !blink) { px(c, fx + 1, ey, 1, 1, '#ffffff'); px(c, fx + 3, ey, 1, 1, '#ffffff'); }
+    [[hx, -1], [hx + 4, 1]].forEach(([x, d]) => { px(c, x, hy - 1, 1, 3, '#17171d'); px(c, x + d, hy - 3, 1, 4, '#17171d'); });
+    if (pose === 'sleep') return;
+    if (pose === 'hi5' || pose === 'wave2') { const y = pose === 'hi5' ? 1 : 3; [14, 16].forEach((x) => px(c, x, y - 3, 1, 4, '#e4ecf6')); px(c, 15, y - 4, 1, 5, '#ffffff'); px(c, 15, y + 1, 1, 2, blue); return; }
+    const x = WALKING[pose] ? 13 : 14; // claws out in front
+    px(c, x, 9, 4, 1, '#ffffff'); px(c, x, 11, 4, 1, '#e4ecf6');
+  };
+  WEAR.residentevil = (c, [hx, hy, fx, ey], pose, rows) => {
+    suit(c, ey, pose, rows, (x, y) => {
+      const front = WALKING[pose] ? x > 4 && x < 12 : x > 8;
+      if (y === ey + 2) return front ? '#6f88b8' : '#40588a';
+      if (WALKING[pose] ? y > 9 : y === 11 && x > 8) return '#23262c';
+      return front && y < 9 ? '#28344c' : y === 9 ? '#8a6a3c' : '#40588a'; // vest, belt, uniform
+    });
+    // floppy fringe
+    px(c, hx + 1, hy, 3, 1, '#b07a3e'); px(c, hx, hy + 1, 5, 1, '#b07a3e'); px(c, hx + 2, hy + 1, 2, 1, '#d09a58');
+    if (ey - hy === 3) { px(c, fx + 3, ey - 1, 2, 1, '#b07a3e'); px(c, fx + 4, ey, 1, 1, '#b07a3e'); }
+    if (pose === 'sleep' || pose === 'stretch') return;
+    px(c, 14, 7, 3, 2, '#3a3f48'); px(c, 17, 7, 1, 2, '#fff3c4'); // flashlight
+  };
+
   // ==== size, loop, and what pet.js may ask ====
   function resize() {
     const want = SCENES[root.dataset.theme] ? root.dataset.theme : null;
@@ -1480,7 +1713,7 @@
     lift: () => (h - G + bob) * s,
     pace: () => (SCENES[name].pace ? SCENES[name].pace() : 1), // walking speed, 1 = normal
     bounce: () => (SCENES[name].bounce ? SCENES[name].bounce(performance.now() / 1000) : 0), // extra height while walking
-    headroom: () => (name === 'rain' ? 11 : name === 'christmas' || name === 'cyberpunk' ? 3 : name === 'space' ? 2 : 0), // speech bubbles go above hats
+    headroom: () => (name === 'rain' ? 11 : name === 'christmas' || name === 'cyberpunk' || name === 'xmen' ? 3 : name === 'space' ? 2 : 0), // speech bubbles go above hats
     range([a, b]) {
       const r = SCENES[name].range ? SCENES[name].range() : [mini ? 0 : R(edgeW() * 0.7), w]; // not in the faded edge
       const lo = Math.max(a, left + r[0] * s), hi = Math.min(b, left + r[1] * s);

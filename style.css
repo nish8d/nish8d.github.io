@@ -172,6 +172,30 @@
   --pet: #f3dcc0;
   --bowl: #d8433b;
 }
+[data-theme="xmen"] {
+  --bg: #0b0a1a;
+  --fg: #e8e6f7;
+  --accent: #6aa8ff;
+  --prompt: #ffd23a;
+  --bright: #ffffff;
+  --dim: #8583ac;
+  --err: #ff7a6b;
+  --glow: rgba(106, 168, 255, 0.35);
+  --pet: #f2c79a;
+  --bowl: #d8433b;
+}
+[data-theme="residentevil"] {
+  --bg: #0a0b0b;
+  --fg: #dcd9cd;
+  --accent: #f0645a;
+  --prompt: #93c572;
+  --bright: #ffffff;
+  --dim: #8a877d;
+  --err: #ffb454;
+  --glow: rgba(240, 100, 90, 0.3);
+  --pet: #f0d0a6;
+  --bowl: #c0392f;
+}
 
 :root {
   --font: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;

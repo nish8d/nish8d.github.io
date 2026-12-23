@@ -131,7 +131,7 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   with "Say hi to Meowch - the pixel cat."
 
 ## Special themes (2026-12-23)
-`theme dune|christmas|summer|rain|odyssey|starwars|dc|cyberpunk|space|breakingbad`: just for fun, opt-in only. Full design in
+`theme dune|christmas|summer|rain|odyssey|starwars|dc|cyberpunk|space|breakingbad|xmen|residentevil`: just for fun, opt-in only. Full design in
 `docs/plans/2026-12-23-special-themes-design.md`.
 - Terminal text and layout never change; these themes only swap its colors. The scene is a canvas in the
   empty space right of the text (on phones, inside the cat's floor strip), drawn at the cat's pixel size.
@@ -154,6 +154,10 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   Meowch has the hat, glasses, goatee and yellow suit. A kitten in a beanie and hoodie
   follows along and says "yo!" (`follow` in scenes.js, shared with the starwars droid). Deliberately no drug references: this is a work portfolio.
   Also accepts `theme breaking bad` and `theme heisenberg`.
+- **xmen:** the school at sunset with a giant robot over the trees; Meowch is Wolverine, with cat versions of Cyclops
+  (optic blast) and Storm. The crest is a paw, no official logos. Also accepts `theme x-men` and `theme wolverine`.
+- **residentevil:** foggy manor and graveyard; Meowch is a rookie cop whose flashlight turns the zombie cats around.
+  A typewriter table is the safe spot. Spooky, no gore. Also accepts `theme resident evil`.
 
 ## Meowch's moves (2026-12-23)
 Each action has several moves, dealt from a shuffled deck: all are shown before any repeats, never the same twice in a row.
