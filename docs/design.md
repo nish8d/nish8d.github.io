@@ -76,7 +76,8 @@ Forjanna appear under `about` or `education`.
 - Output prints line by line (~10 ms/line).
 - Fish-style ghost suggestion while typing; → or End accepts; Tab still completes.
 - Self-hosted JetBrains Mono (400/700, OFL) in `assets/fonts/`.
-- `theme` command: green (default), amber, dracula, mono; saved in localStorage.
+- `theme` command: green (default), amber, dracula, mono; saved in localStorage. Since 2026-12-23 only green and
+  mono are listed; amber and dracula still work when typed.
 - Deferred to `docs/TODO.md`: `systemctl status winstream` after Winstream has a public deployment.
 
 ## Pixel pet (2026-12-21)

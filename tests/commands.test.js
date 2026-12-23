@@ -95,7 +95,10 @@ test('theme command', () => {
   assert.match(textOf(P.run('theme nope')), /unknown theme/);
   const list = textOf(P.run('theme'));
   for (const th of P.THEMES) assert.ok(list.includes(th), th);
-  assert.deepStrictEqual(P.complete('theme a'), ['theme amber']);
+  assert.deepStrictEqual(P.complete('theme g'), ['theme green']);
+  // amber and dracula still work, but aren't offered anywhere
+  assert.deepStrictEqual(P.complete('theme a'), []);
+  for (const out of [list, textOf(P.run('help')), textOf(P.run('theme nope'))]) assert.doesNotMatch(out, /amber|dracula/);
 });
 
 test('banner is the peeking cat', () => {

@@ -54,7 +54,8 @@
 
   const PROJECT_IDS = Object.keys(c.projects);
   const LINK_TARGETS = ['github', 'linkedin', 'resume', 'email'].concat(PROJECT_IDS, PROJECT_IDS.filter((id) => c.projects[id].demo).map((id) => id + '-demo'));
-  const COLORS = ['green', 'amber', 'dracula', 'mono'];
+  const COLORS = ['green', 'mono'];
+  const HIDDEN_COLORS = ['amber', 'dracula']; // no longer listed, but still work for anyone who uses them
   const SCENES = ['dune', 'christmas', 'summer', 'rain', 'odyssey', 'starwars', 'dc', 'cyberpunk']; // colors plus a pixel scene, see scenes.js
   const THEME_ALIASES = { dccomics: 'dc', flash: 'dc', theflash: 'dc', cyber: 'cyberpunk' };
   const THEMES = COLORS.concat(SCENES);
@@ -321,14 +322,15 @@
 
     theme(args) {
       let name = (args[0] || '').toLowerCase();
-      if (!THEMES.includes(name)) { // "star wars", "star-wars", "dc comics", "the flash"
+      const known = (n) => THEMES.includes(n) || HIDDEN_COLORS.includes(n);
+      if (!known(name)) { // "star wars", "star-wars", "dc comics", "the flash"
         const joined = args.join('').toLowerCase().replace(/[-_]/g, '');
         name = THEME_ALIASES[joined] || joined;
       }
       const pick = (names) => chips(names.map((n) => 'theme ' + n));
       const scenes = line(t('with a scene: ', 'dim'), ...pick(SCENES));
       if (!name) return [line(t('usage: theme <name>   ', 'dim'), ...pick(COLORS)), scenes];
-      if (!THEMES.includes(name)) return [line(t('theme: unknown theme "' + args[0] + '". Try ', 'err'), ...pick(COLORS)), scenes];
+      if (!known(name)) return [line(t('theme: unknown theme "' + args[0] + '". Try ', 'err'), ...pick(COLORS)), scenes];
       return { blocks: [line(t('theme set to ' + name, 'dim'))], theme: name };
     },
 
