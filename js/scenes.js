@@ -759,7 +759,37 @@
   }
 
   // ==== DC ====
-  const HERO = ['rr............', '.rrrrr..kk....', '..rrrrrkss....', '.RRbbbbbbbbbss', 'RR.bbbyb......', '..RR..........'];
+  // Flying to the right; three frames of cape.
+  const HERO = [
+    ['rr............', '.rrrrr..kk....', '..rrrrrkss....', '.RRbbbbbbbbbss', 'RR.bbbyb......', '..RR..........'],
+    ['..............', 'rrrrrr..kk....', '.rrrrrrkss....', '.RRbbbbbbbbbss', 'RR.bbbyb......', '..RR..........'],
+    ['.rrr..........', 'rr.rrr..kk....', '...rrrrkss....', '.RRbbbbbbbbbss', 'RR.bbbyb......', '..RR..........'],
+  ];
+  const HERO_PAL = { r: '#e8323a', R: '#b0202c', b: '#2f62d0', s: '#f3c39a', k: '#15142e', y: '#ffd23f' };
+  // Always somewhere in the sky: each pass crosses at a new height, swooping, with a loop on the way.
+  function heroAt(t) {
+    const pass = Math.floor(t / 10), p = t / 10 - pass, dir = pass % 2 ? -1 : 1, r = clamp(h * 0.055, 8, 15);
+    const across = p * (w + 36) - 18;
+    const a = clamp((p - 0.42) / 0.2, 0, 1) * TAU;
+    return [(dir > 0 ? across : w - across) + dir * Math.sin(a) * r, h * (0.36 + 0.14 * rnd(pass + 3)) + Math.sin(p * 8 + pass) * h * 0.035 - (1 - Math.cos(a)) * r];
+  }
+  function hero(c, t) {
+    const [x, y] = heroAt(t), [nx, ny] = heroAt(t + 0.08);
+    for (let i = 2; i < 12; i++) { // slipstream
+      const [bx, by] = heroAt(t - i * 0.09);
+      if (Math.abs(bx - x) > w / 2) break; // that was the previous pass
+      c.globalAlpha = 0.55 - i * 0.045;
+      px(c, bx, by + (i % 3) - 1, 2, 1, '#cfe0ff');
+    }
+    c.globalAlpha = 1;
+    // turn the sprite toward where he's going, in 45 degree steps, keeping the cape on his back
+    const ang = R(Math.atan2(ny - y, Math.abs(nx - x)) / (Math.PI / 4)) * (Math.PI / 4);
+    const co = Math.cos(ang), si = Math.sin(ang), rows = HERO[Math.floor(t * 8) % 3], m = nx < x ? -1 : 1;
+    for (let v = -8; v <= 8; v++) for (let u = -8; u <= 8; u++) {
+      const row = rows[R(-u * si + v * co + 2.5)], col = row && HERO_PAL[row[R(u * co + v * si + 6.5)]];
+      if (col) px(c, x + u * m, y + v, 1, 1, col);
+    }
+  }
   const DC = {
     ground: () => (mini ? 2 : 9),
     pace: () => 8,
@@ -817,14 +847,7 @@
           const down = u < 1.5 ? 4 : 1.2 + Math.abs(Math.sin(u * 0.95)) * 1.8 - u * 0.12;
           px(c, sx + sway + x, sy + up * m, 1, Math.max(1, R((down - up) * m)), '#1a1842');
         }
-        // someone in a red cape, passing through
-        const p = event(t, 17, 4.5, 11);
-        if (p >= 0) {
-          const right = Math.floor((t + 11) / 17) % 2 === 0, x = right ? p * (w + 40) - 20 : w + 20 - p * (w + 40), y = h * 0.42 - Math.sin(p * Math.PI) * h * 0.1;
-          for (let i = 1; i < 9; i++) { c.globalAlpha = 0.5 - i * 0.05; px(c, x - (right ? 1 : -1) * (7 + i * 3), y + (i % 3) - 1, 3, 1, '#cfe0ff'); }
-          c.globalAlpha = 1;
-          sprite(c, HERO, x - 7, y - 3, { r: '#e8323a', R: '#b0202c', b: '#2f62d0', s: '#f3c39a', k: '#15142e', y: '#ffd23f' }, !right);
-        }
+        hero(c, t);
         // and a green light, on patrol
         const q = event(t, 23, 3, 4);
         if (q >= 0) for (let i = 0; i < 16; i++) {

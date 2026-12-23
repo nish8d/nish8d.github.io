@@ -139,8 +139,8 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
 - To add a scene: add its name to `SCENES` in `commands.js`, colors in `style.css` (`--pet` is the cat,
   `--bowl` the food bowl), then its object and costume in `scenes.js`.
 - Rare events: sandworm (dune), sleigh (christmas), slow lightning (rain), shooting star (odyssey),
-  lightspeed jump and dogfights (starwars), caped hero and green light (dc).
+  lightspeed jump and dogfights (starwars), green light (dc).
 - **starwars:** hangar deck above a planet; Meowch in a Jedi robe with a blue lightsaber (raised for `hi` and
   `play`, switched off to eat and sleep), and a droid that follows. Also accepts `theme star wars`.
-- **dc:** comic-print city at night with a bat signal; Meowch is the Flash (`pace` 8, red blur and lightning
+- **dc:** comic-print city at night with a bat signal and a caped hero always flying loops overhead; Meowch is the Flash (`pace` 8, red blur and lightning
   trail while running). Also accepts `theme dc comics` and `theme flash`.
