@@ -101,7 +101,7 @@
     ['hi', 'Meowch waves back'],
     ['pet', 'pet Meowch'],
     ['feed', 'give Meowch a treat'],
-    ['play', 'high-five Meowch'],
+    ['play', 'play with Meowch'],
   ];
 
   const handlers = {
@@ -275,11 +275,11 @@
     },
 
     pet() {
-      return { blocks: [line(t('purrrr... Meowch leans into your hand.', 'dim'))], pet: 'pet' };
+      return { blocks: [line(t('purrrr... Meowch loves that.', 'dim'))], pet: 'pet' };
     },
 
     feed() {
-      return { blocks: [line(t('you toss Meowch a treat. nom nom.', 'dim'))], pet: 'feed' };
+      return { blocks: [line(t('snack time! Meowch comes running. nom nom.', 'dim'))], pet: 'feed' };
     },
 
     stats(args, ctx) {
@@ -287,11 +287,11 @@
     },
 
     hi() {
-      return { blocks: [line(t('you wave at Meowch. Meowch waves back!', 'dim'))], pet: 'wave' };
+      return { blocks: [line(t('you wave at Meowch. Meowch says hi back!', 'dim'))], pet: 'wave' };
     },
 
     play() {
-      return { blocks: [line(t('you hold up your hand... Meowch goes for a high-five!', 'dim'))], pet: 'play' };
+      return { blocks: [line(t('playtime! Meowch is ready.', 'dim'))], pet: 'play' };
     },
 
     git(args) {
@@ -394,7 +394,7 @@
     const row = (k, v) => line(t(k.padEnd(15), 'accent'), t(String(v)));
     const out = [head("Meowch's stats"), blank(), row('mood', MOOD_TEXT[mood])];
     if (st.lastFed) out.push(row('last fed', ago(now - st.lastFed)));
-    out.push(row('petted', st.pets), row('fed', st.feeds), row('high-fives', st.highfives));
+    out.push(row('petted', st.pets), row('fed', st.feeds), row('played', st.highfives));
     if (st.firstSeen) out.push(row('friends since', new Date(st.firstSeen).toDateString().slice(4)));
     out.push(blank(), line(t('try: ', 'dim'), ...chips(['pet', 'feed', 'play'])), line(t('(Meowch remembers you in this browser)', 'dim')));
     return out;

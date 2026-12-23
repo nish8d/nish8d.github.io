@@ -144,3 +144,14 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
   `play`, switched off to eat and sleep), and a droid that follows. Also accepts `theme star wars`.
 - **dc:** comic-print city at night with a bat signal and a caped hero always flying loops overhead; Meowch is the Flash (`pace` 8, red blur and lightning
   trail while running). Also accepts `theme dc comics` and `theme flash`.
+
+## Meowch's moves (2026-12-23)
+Each action has several moves, dealt from a shuffled deck: all are shown before any repeats, never the same twice in a row.
+- `pet`: head strokes, belly rub, chin scratch. `feed`: kibble, leaping for a fish, milk.
+  `play`: high-five, yarn ball, laser dot. `hi`: wave, hops, spin, stretch.
+- `js/moves.js` holds them as data and functions of time (pose, hop height, prop, events), without DOM, so tests
+  can check them. `js/pet.js` plays them. To add one, add an entry to the action's list.
+- A new cat pose also needs an entry in `HEAD` in `js/scenes.js`, so costumes line up.
+- Terminal replies are neutral ("playtime! Meowch is ready.") because the move is picked by the pet, not the command.
+  `stats` counts all games as `played`; the stored key is still `highfives`, so old counts carry over.
+- Reduced motion: only the speech bubble changes.

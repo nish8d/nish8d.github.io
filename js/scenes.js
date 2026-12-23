@@ -882,12 +882,13 @@
   // Where the head is in each cat pose: x/y of the left ear tip, then the face's left edge and eye row.
   const HEAD = {
     walk1: [11, 1, 11, 4], walk2: [11, 1, 11, 4], sit: [11, 0, 11, 3], happy: [11, 0, 11, 3], eat: [11, 2, 9, 5],
-    hi5: [9, 0, 9, 3], wave2: [9, 0, 9, 3], lounge: [11, 5, 11, 8], sleep: [11, 6, 11, 8],
+    hi5: [9, 0, 9, 3], wave2: [9, 0, 9, 3], lounge: [11, 5, 11, 8], sleep: [11, 6, 11, 8], stretch: [11, 6, 11, 9],
   };
   const WALKING = { walk1: 1, walk2: 1 };
   // Colors the body below the chin, leaving the face, tail and a raised paw as fur.
   function suit(c, ey, pose, rows, color) {
     rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
+      if (pose === 'stretch') { if (row[x] === '#' && y > 4 && x < 11) px(c, x, y, 1, 1, color(x, y)); continue; }
       if (row[x] !== '#' || y < ey + 2 || (pose === 'sleep' ? x > 10 : !WALKING[pose] && x < 7) || (x === 15 && y < 7)) continue;
       px(c, x, y, 1, 1, color(x, y));
     } });
@@ -898,7 +899,7 @@
       if (pose !== 'happy' && pose !== 'sleep' && !blink) { px(c, fx + 1, ey, 1, 1, '#2f8cff'); px(c, fx + 3, ey, 1, 1, '#2f8cff'); }
       // nose tube: from the nose, across the cheek, looping down into the chest of the suit
       px(c, fx + 2, ey + 1, 4, 1, '#17110f');
-      if (pose === 'sleep') return;
+      if (pose === 'sleep' || pose === 'stretch') return;
       px(c, fx + 5, ey + 2, 1, 1, '#17110f');
       px(c, fx + 3, ey + 3, 2, 1, '#17110f');
       px(c, fx + 2, ey + 4, 1, 1, '#17110f');
@@ -906,7 +907,7 @@
     christmas(c, [hx, hy, , ey], pose) {
       const hat = ['...rr...', '..rrrrww', '.rrrr.ww', '.rrrr...', 'wwwwwww.'];
       sprite(c, hat, hx - 1, hy - 3, { r: '#e03a3a', w: '#ffffff' });
-      if (pose === 'sleep' || pose === 'eat' || pose === 'lounge') return;
+      if (pose === 'sleep' || pose === 'eat' || pose === 'lounge' || pose === 'stretch') return;
       px(c, hx - 1, ey + 2, 6, 1, '#2f9a5a'); px(c, hx, ey + 3, 1, 2, '#2f9a5a'); px(c, hx, ey + 4, 1, 1, '#ffffff'); // scarf
     },
     summer(c, [, , fx, ey]) {
@@ -932,6 +933,7 @@
       px(c, hx - 1, y + 1, 1, 1, '#58c46a'); px(c, hx + 5, y + 1, 1, 1, '#58c46a');
       px(c, hx + 2, y, 1, 1, '#e0574f');
       if (pose === 'walk1' || pose === 'walk2') { px(c, 3, 6, 8, 1, '#c43c3c'); px(c, 2, 7, 7, 2, '#a82f35'); px(c, 2, 9, 4, 1, '#a82f35'); px(c, 11, 6, 1, 1, '#ffe2a0'); } // cape
+      else if (pose === 'stretch') { px(c, 1, 6, 6, 1, '#c43c3c'); px(c, 1, 7, 6, 2, '#a82f35'); }
       else if (pose !== 'sleep' && pose !== 'eat') { px(c, 8, 6, 2, 5, '#a82f35'); px(c, 9, 6, 4, 1, '#c43c3c'); px(c, 13, 6, 1, 1, '#ffe2a0'); }
     },
   };
@@ -939,7 +941,7 @@
   WEAR.starwars = (c, [, , fx, ey], pose, rows) => {
     const chest = WALKING[pose] ? 11 : fx;
     suit(c, ey, pose, rows, (x, y) => (y === ey + 2 ? '#8a6040' : !WALKING[pose] && y === 9 ? '#2e1d14' : x >= chest && x < chest + 3 && y < 9 ? '#e8d9b8' : (x + y * 2) % 7 === 0 ? '#54351f' : '#6b4629'));
-    if (pose === 'sleep' || pose === 'eat') { px(c, 17, 11, 3, 1, '#c3cad6'); px(c, 18, 11, 1, 1, '#d8433b'); return; } // switched off, on the floor
+    if (pose === 'sleep' || pose === 'eat' || pose === 'stretch') { px(c, 17, 11, 3, 1, '#c3cad6'); px(c, 18, 11, 1, 1, '#d8433b'); return; } // switched off, on the floor
     const up = pose === 'hi5' || pose === 'wave2';
     const x = up ? 15 : 17, y = pose === 'hi5' ? 1 : pose === 'wave2' ? 3 : 7; // y: bottom of the blade
     if (!up) px(c, 14, 8, 4, 1, '#8a6040'); // sleeve
@@ -951,7 +953,7 @@
   WEAR.dc = (c, [, , fx, ey], pose, rows, blink) => {
     rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) {
       if (row[x] !== '#') continue;
-      if (WALKING[pose] ? x < 2 : pose === 'sleep' ? x < 2 : x < 7) continue; // the tail stays fluffy
+      if (WALKING[pose] ? x < 2 : pose === 'sleep' ? x < 2 : pose === 'stretch' ? y < 5 : x < 7) continue; // the tail stays fluffy
       const face = y === ey + 1 && x >= fx && x < fx + 5;
       const paw = x === 15 && (pose === 'hi5' || pose === 'wave2') && y < 5;
       if (face) continue;
@@ -959,7 +961,7 @@
     } });
     if (pose !== 'happy' && pose !== 'sleep' && !blink) { px(c, fx + 1, ey, 1, 1, '#ffffff'); px(c, fx + 3, ey, 1, 1, '#ffffff'); }
     [[fx - 1, -1], [fx + 5, 1]].forEach(([x, d]) => { px(c, x, ey - 1, 1, 2, '#ffd23f'); px(c, x + d, ey - 2, 1, 2, '#ffd23f'); }); // little bolts on the cowl
-    if (pose === 'sleep') return;
+    if (pose === 'sleep' || pose === 'stretch') return;
     const ex = WALKING[pose] ? 6 : pose === 'hi5' || pose === 'wave2' ? 10 : 11, y = WALKING[pose] ? 7 : 8; // bolt on a white badge
     px(c, ex - 1, y - 1, 3, 3, '#ffffff'); px(c, ex + 1, y - 1, 1, 1, '#f0a800'); px(c, ex, y, 1, 1, '#f0a800'); px(c, ex - 1, y + 1, 1, 1, '#f0a800');
   };
@@ -1039,7 +1041,10 @@
       const x = SCENES[name].spot ? SCENES[name].spot() : null;
       return x == null ? null : clamp(toPage(x), a, b);
     },
-    wear(c, pose, rows, blink) { WEAR[name](c, HEAD[pose], pose, rows, blink); },
+    wear(c, pose, rows, blink) {
+      const as = pose.startsWith('belly') ? 'sleep' : pose; // same head, just with paws in the air
+      WEAR[name](c, HEAD[as], as, rows, blink);
+    },
   };
 
   window.addEventListener('resize', refresh);

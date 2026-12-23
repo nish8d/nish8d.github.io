@@ -131,17 +131,51 @@
       '.##############.',
       '#.###########...',
     ],
-  };
-  const PROPS = {
-    hand: ['.####..', '######.', '#######', '.#.#.#.', '.#.#.#.'],
-    palm: ['.#.#.#', '.#.#.#', '.#####', '######', '.#####', '..####', '..###.'], // fingers up, thumb toward the cat
-    bowlFull: ['.#.##.#.', '#.####.#', '.######.', '..####..'],
-    bowlHalf: ['........', '#.#.##.#', '.######.', '..####..'],
-    bowlEmpty: ['........', '#......#', '.######.', '..####..'],
+    belly1: [ // on its back, paws in the air
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '..#..#.....#...#',
+      '..##.##....##.##',
+      '..##########.###',
+      '.###############',
+      '.##############.',
+      '#.###########...',
+    ],
+    belly2: [
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '...#..#.........',
+      '...#..#....#...#',
+      '..##.##....##.##',
+      '..##########.###',
+      '.###############',
+      '.##############.',
+      '#.###########...',
+    ],
+    stretch: [ // front paws out, tail end up
+      '................',
+      '................',
+      '.#..............',
+      '#...............',
+      '#...............',
+      '.####...........',
+      '.######....#...#',
+      '.########..##.##',
+      '.###############',
+      '.#.#...#####o#o#',
+      '.#.#....########',
+      '.#.#..##########',
+    ],
   };
 
   const W = 16, H = 12;
-  const HEAD_X = 13; // head centre column in a right-facing sprite
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const term = document.getElementById('term');
   const statusbar = document.getElementById('statusbar');
@@ -170,12 +204,6 @@
   const SCALE = () => (innerWidth < 600 ? 2 : innerWidth >= 1400 ? 4 : 3);
   const SPEED = 38; // px per second
   const SLEEP_AFTER = 25000; // ms without input
-  const PET_MS = 2400;
-  const FEED_MS = 3200;
-  const PLAY_MS = 2200;
-  const WAVE_MS = 1900;
-  const PLAY_HIT = 650; // ms until the hand meets the paw
-  const ANIM_MS = { pet: PET_MS, feed: FEED_MS, play: PLAY_MS, wave: WAVE_MS };
 
   // ---- memory (per browser) ----
   const KEY = 'cat';
@@ -204,7 +232,8 @@
     frameAt: 0,
     blinkUntil: 0,
     visible: true,
-    anim: null, // { kind: 'pet' | 'feed', start }
+    lift: 0, // hop height, in cat pixels
+    anim: null, // { kind, move, start, fired, dir, room, stops }, see moves.js
   };
   let lastInput = performance.now();
   let zTimer = 0;
@@ -228,11 +257,7 @@
     if (cat.mode === 'walk') return cat.frame ? 'walk2' : 'walk1';
     if (cat.mode === 'sleep') return 'sleep';
     if (cat.mode === 'anim') {
-      if (cat.anim.kind === 'pet') return 'happy';
-      const t = now - cat.anim.start;
-      if (cat.anim.kind === 'wave') return t < 250 || t > WAVE_MS - 250 ? 'sit' : Math.floor((t - 250) / 220) % 2 ? 'wave2' : 'hi5';
-      if (cat.anim.kind === 'play') return t < 350 ? 'sit' : t < 1500 ? 'hi5' : 'happy';
-      return t > 300 && t < FEED_MS - 500 && Math.floor(t / 260) % 2 ? 'eat' : 'sit';
+      return cat.anim.move.pose(now - cat.anim.start);
     }
     if (scene.name() === 'summer' && atSpot()) return 'lounge';
     return 'sit';
@@ -263,7 +288,7 @@
     canvas.style.width = W * s + 'px';
     canvas.style.height = H * s + 'px';
     canvas.style.left = Math.round(cat.x) + 'px';
-    canvas.style.bottom = floor() + 'px';
+    canvas.style.bottom = Math.round(floor() + (cat.anim ? cat.lift : 0) * s) + 'px';
     canvas.style.transform = cat.dir < 0 ? 'scaleX(-1)' : 'none';
     canvas.style.opacity = cat.visible ? '1' : '0';
     wear.style.display = scene.name() ? 'block' : 'none'; // checked every frame: resizing can end a scene
@@ -277,47 +302,40 @@
     }
   }
 
-  // Hand (pet) or bowl (feed) drawn on the second canvas.
+  // Hands, bowls and toys, drawn on the second canvas.
+  const TONES = {
+    hand: () => color('--fg', '#c8f7d0'),
+    bowl: () => color('--bowl', '') || color('--accent', '#33ff66'),
+    toy: () => color('--bowl', '') || color('--accent', '#33ff66'),
+    laser: () => '#ff3b3b',
+  };
   function drawProp(now) {
-    if (!cat.anim || !cat.visible || cat.anim.kind === 'wave') { prop.style.display = 'none'; return; }
     const s = SCALE();
-    const t = now - cat.anim.start;
-    const headPx = cat.dir > 0 ? HEAD_X * s : (W - HEAD_X) * s;
-    let rows, left, bottom;
-    if (cat.anim.kind === 'pet') {
-      rows = PROPS.hand;
-      const drop = Math.min(1, t / 300); // hand comes down, strokes, goes up
-      const lift = t > PET_MS - 300 ? (t - (PET_MS - 300)) / 300 : 0;
-      const stroke = Math.sin(t / 140) * 2.5 * s;
-      left = cat.x + headPx - (rows[0].length * s) / 2 + stroke;
-      bottom = floor() + H * s - s + (1 - drop + lift) * 6 * s;
-      pg.canvas.style.opacity = String(Math.max(0, 1 - lift));
-    } else if (cat.anim.kind === 'play') {
-      // Hand slides in from the right, taps the raised paw, then backs off and fades.
-      rows = PROPS.palm;
-      if (t > 1500) { prop.style.display = 'none'; return; }
-      const far = 10 * s;
-      const gap = t < PLAY_HIT ? (1 - t / PLAY_HIT) * far : t < 1100 ? 0 : ((t - 1100) / 400) * far;
-      left = cat.x + W * s + gap;
-      bottom = floor() + 4 * s; // palm centred on the raised paw
-      pg.canvas.style.opacity = String(Math.min(1, t / 200, t > 1100 ? 1 - (t - 1100) / 400 : 1));
-    } else {
-      const eaten = t / (FEED_MS - 600);
-      rows = eaten < 0.4 ? PROPS.bowlFull : eaten < 0.8 ? PROPS.bowlHalf : PROPS.bowlEmpty;
-      const bw = rows[0].length * s;
-      left = cat.dir > 0 ? cat.x + W * s - s : cat.x - bw + s;
-      bottom = floor();
-      pg.canvas.style.opacity = '1';
+    const an = cat.anim;
+    const t = an ? now - an.start : 0;
+    let p = null, left = 0;
+    if (an && cat.visible && an.move.prop) {
+      p = an.move.prop(t, an.room);
+      if (p) left = cat.dir > 0 ? cat.x + p.x * s : cat.x + (W - p.x - p.rows[0].length) * s;
+    } else if (an && cat.visible && an.stops) {
+      const i = an.move.chase.findIndex((c) => t < c.until + 120);
+      if (i >= 0) { // the dot sits still until it's nearly caught, then jumps on
+        p = Object.assign({ y: 0, alpha: 1 }, an.move.dot);
+        left = an.stops[i].dot + Math.sin(t / 60) * s * 0.4;
+      }
     }
-    prop.width = rows[0].length;
-    prop.height = rows.length;
-    pg.clearRect(0, 0, prop.width, prop.height);
-    paint(pg, rows, cat.anim.kind !== 'feed' ? color('--fg', '#c8f7d0') : color('--bowl', '') || color('--accent', '#33ff66'), false);
+    if (!p) { prop.style.display = 'none'; return; }
+    prop.width = p.rows[0].length;
+    prop.height = p.rows.length;
+    if (cat.dir < 0) pg.setTransform(-1, 0, 0, 1, prop.width, 0); // setting the size resets this
+    paint(pg, p.rows, TONES[p.tone](), false);
+    paint(pg, p.rows.map((row) => row.replace(/[^w]/g, '.').replace(/w/g, '#')), '#ffffff', false); // milk
     prop.style.display = 'block';
+    prop.style.opacity = String(p.alpha);
     prop.style.width = prop.width * s + 'px';
     prop.style.height = prop.height * s + 'px';
     prop.style.left = Math.round(left) + 'px';
-    prop.style.bottom = Math.round(bottom) + 'px';
+    prop.style.bottom = Math.round(floor() + p.y * s) + 'px';
   }
 
   // ---- where is it allowed to be? Only right of the text column. ----
@@ -341,7 +359,8 @@
     el.textContent = text;
     const s = SCALE();
     el.style.left = Math.round(cat.x + (dx || 0) * s) + 'px';
-    el.style.bottom = floor() + (H + (scene.name() ? scene.headroom() : 0)) * s + 2 + 'px';
+    const above = (scene.name() ? scene.headroom() : 0) + ((cat.anim && cat.anim.move.headroom) || 0); // clear of hats and hops
+    el.style.bottom = floor() + (H + above) * s + 2 + 'px';
     document.body.appendChild(el);
     const over = scene.name() ? el.offsetLeft + el.offsetWidth + 4 - innerWidth : 0; // keep long bubbles on screen
     if (over > 0) el.style.left = el.offsetLeft - over + 'px';
@@ -355,33 +374,62 @@
     if (cat.mode === 'sleep') { cat.mode = 'sit'; cat.until = performance.now() + 1500; }
   }
 
-  function startAnim(kind) {
-    const now = performance.now();
-    if (kind === 'feed') {
-      // Face whichever side has room for the bowl.
-      const range = allowedRange();
-      if (range) cat.dir = cat.x + 8 * SCALE() <= range[1] ? 1 : -1;
-    }
-    if (kind === 'wave') { cat.dir = 1; setTimeout(() => bubble('hi!'), 300); }
-    if (kind === 'play') {
-      cat.dir = 1; // allowedRange always leaves room on the right for the hand
-      setTimeout(() => { fx('✦', 'pet-heart', 15, 1000); fx('✦', 'pet-heart', 18, 1000); }, PLAY_HIT);
-      setTimeout(() => bubble('high five!'), PLAY_HIT + 450);
-    }
+  // Each action has several moves, dealt from a shuffled deck so it looks different every time.
+  const nextMove = P.moveShuffler ? P.moveShuffler() : () => null;
+
+  function startAnim(kind, move) {
+    const s = SCALE();
+    const range = allowedRange() || [cat.x, cat.x];
+    const roomRight = (range[1] - cat.x) / s + 8, roomLeft = (cat.x - range[0]) / s; // the range keeps 8 free on the right
+    if (move.face === 'right') cat.dir = 1; // there is always room on the right for a hand
+    if (move.face === 'bowl') cat.dir = cat.x + 8 * s <= range[1] ? 1 : -1;
+    if (move.face === 'roomy') cat.dir = roomRight >= roomLeft ? 1 : -1;
+    const room = cat.dir > 0 ? roomRight : roomLeft;
     cat.mode = 'anim';
-    cat.anim = { kind, start: now };
-    if (kind === 'pet') setTimeout(hearts, 700);
+    cat.anim = { kind, move, start: performance.now(), fired: 0, dir: cat.dir, room };
+    if (move.chase) {
+      const reach = Math.min(34, cat.dir > 0 ? roomRight - 8 : roomLeft) * s;
+      let from = cat.x;
+      cat.anim.stops = move.chase.map((c) => {
+        const x = Math.min(range[1], Math.max(range[0], cat.anim.dir * reach * c.to + cat.x));
+        const dir = x === from ? cat.dir : x > from ? 1 : -1;
+        const stop = { from, x, dir, dot: x + (dir > 0 ? 15 : -1) * s };
+        from = x;
+        return stop;
+      });
+    }
+    draw();
+  }
+
+  function effect(name) {
+    const { kind, move } = cat.anim;
+    if (name === 'hearts') hearts();
+    else if (name === 'sparks') [15, 18].forEach((dx) => fx('✦', 'pet-heart', cat.dir > 0 ? dx : 14 - dx, 1000));
+    else bubble(kind === 'pet' && mood() === 'grumpy' ? '...fine. purr' : move.say);
+  }
+
+  function runAnim(now) {
+    const an = cat.anim, t = now - an.start, { move } = an;
+    if (t >= move.ms) { finishAnim(now); return; }
+    cat.lift = move.lift ? move.lift(t) : 0;
+    if (move.spin) cat.dir = move.spin(t) ? -an.dir : an.dir;
+    if (an.stops) move.chase.forEach((c, i) => {
+      if (t < c.at) return;
+      const k = Math.min(1, (t - c.at) / (c.until - c.at)), stop = an.stops[i];
+      cat.x = stop.from + (stop.x - stop.from) * k * (2 - k); // quick start, soft landing
+      cat.dir = stop.dir;
+    });
+    const events = move.events || [];
+    while (an.fired < events.length && t >= events[an.fired][0]) effect(events[an.fired++][1]);
     draw();
   }
 
   function finishAnim(now) {
-    const kind = cat.anim.kind;
+    (cat.anim.move.end || []).forEach(effect);
     cat.anim = null;
+    cat.lift = 0;
     cat.mode = 'sit';
     cat.until = now + 2500;
-    if (kind === 'pet') bubble(mood() === 'grumpy' ? '...fine. purr' : 'purr');
-    else if (kind === 'feed') { bubble('nom!'); hearts(); }
-    else if (kind === 'play') hearts();
     draw();
   }
 
@@ -392,17 +440,21 @@
     save();
   }
 
-  function react(kind) {
+  // 'pet' plays the next move; 'pet:belly' asks for one by name (handy when testing).
+  function react(action) {
+    const [kind, id] = action.split(':');
     wake();
     remember(kind);
     if (!cat.visible || cat.mode === 'away') return; // nobody there to react
     if (cat.mode === 'anim') return; // let the current one finish
-    if (ANIM_MS[kind] && !reduceMotion) startAnim(kind);
+    const moves = P.MOVES && P.MOVES[kind];
+    const move = moves && (moves.find((m) => m.id === id) || nextMove(kind));
+    if (move && !reduceMotion) startAnim(kind, move);
     else {
       cat.mode = 'sit';
       cat.until = performance.now() + 3000;
-      bubble({ pet: 'purr', feed: 'nom!', play: 'high five!', wave: 'hi!' }[kind] || 'meow!');
-      if (kind !== 'meow' && kind !== 'wave') hearts();
+      bubble(move ? move.say : 'meow!');
+      if (move && kind !== 'wave') hearts();
       draw();
     }
   }
@@ -435,6 +487,7 @@
       cat.visible = false;
       cat.mode = 'away';
       cat.anim = null;
+      cat.lift = 0;
     } else {
       const [a, b] = range;
       if (cat.mode === 'away' || cat.x < a - 1 || cat.x > b + 1) {
@@ -444,14 +497,13 @@
         cat.x = wasHidden ? b : Math.min(Math.max(cat.x, a), b);
         cat.mode = 'sit';
         cat.anim = null;
+        cat.lift = 0;
         cat.until = now + 800;
         requestAnimationFrame(() => { cat.visible = true; place(); });
       }
 
       if (cat.mode === 'anim') {
-        const len = ANIM_MS[cat.anim.kind];
-        if (now - cat.anim.start >= len) finishAnim(now);
-        else draw();
+        runAnim(now);
       } else if (reduceMotion) {
         cat.mode = now - lastInput > SLEEP_AFTER ? 'sleep' : 'sit';
       } else if (cat.mode === 'walk') {

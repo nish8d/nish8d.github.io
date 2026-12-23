@@ -178,9 +178,9 @@ test('kubectl default namespace hints at skills', () => {
   assert.deepStrictEqual(P.complete('kubectl g'), ['kubectl get pods -n skills']);
 });
 
-test('play makes the cat high-five', () => {
+test('play starts a game', () => {
   assert.strictEqual(P.run('play').pet, 'play');
-  assert.match(textOf(P.run('play')), /high.five/i);
+  assert.match(textOf(P.run('play')), /playtime/i);
 });
 
 test('stats reads the stats passed in ctx', () => {
@@ -190,7 +190,7 @@ test('stats reads the stats passed in ctx', () => {
   assert.match(txt, /meowch/i);
   assert.match(txt, /petted\s+5/);
   assert.match(txt, /fed\s+2/);
-  assert.match(txt, /high-fives\s+3/);
+  assert.match(txt, /played\s+3/);
   assert.match(txt, /happy/);
   assert.match(txt, /2m ago/);
   assert.ok(segs(P.run('stats', { cat: stats })).some((s) => s.type === 'cmd' && s.text === 'play'));
@@ -308,5 +308,34 @@ test('special themes: text colours are readable', () => {
       const ratio = (lum(get(v)) + 0.05) / (bg + 0.05);
       assert.ok(ratio >= 4.5, n + ' --' + v + ' contrast ' + ratio.toFixed(2));
     }
+  }
+});
+
+test('meowch moves: every action has several, all well formed', () => {
+  require('../js/moves.js');
+  const poses = ['walk1', 'walk2', 'sit', 'happy', 'eat', 'hi5', 'wave2', 'sleep', 'belly1', 'belly2', 'stretch'];
+  assert.deepStrictEqual(Object.keys(P.MOVES).sort(), ['feed', 'pet', 'play', 'wave']);
+  for (const [kind, list] of Object.entries(P.MOVES)) {
+    assert.ok(list.length >= 3, kind);
+    assert.strictEqual(new Set(list.map((m) => m.id)).size, list.length, kind + ' ids are unique');
+    for (const m of list) {
+      assert.ok(m.say, m.id + ' says something');
+      for (let t = 0; t <= m.ms; t += 40) {
+        assert.ok(poses.includes(m.pose(t)), m.id + ' pose at ' + t);
+        if (m.lift) assert.ok(m.lift(t) >= 0 && m.lift(t) <= 6, m.id + ' hop fits the phone strip');
+        const prop = m.prop && m.prop(t, 10);
+        if (prop) assert.ok(prop.rows.length && Number.isFinite(prop.x) && prop.y >= 0 && prop.alpha >= 0, m.id + ' prop at ' + t);
+      }
+    }
+  }
+});
+
+test('meowch moves: shuffled, all shown before any repeats, never twice in a row', () => {
+  const next = P.moveShuffler();
+  for (const kind of Object.keys(P.MOVES)) {
+    const n = P.MOVES[kind].length, seen = [];
+    for (let i = 0; i < n * 40; i++) seen.push(next(kind).id);
+    for (let i = 0; i < seen.length; i += n) assert.strictEqual(new Set(seen.slice(i, i + n)).size, n, kind);
+    for (let i = 1; i < seen.length; i++) assert.notStrictEqual(seen[i], seen[i - 1], kind);
   }
 });
