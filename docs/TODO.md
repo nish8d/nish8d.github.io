@@ -5,6 +5,7 @@
 - [x] Add LinkedIn URL (`links.linkedin`)
 - [x] Add certificates URL (`certificates.link`)
 - [x] Public Winstream demo: https://nish8d.github.io/winstreamapp/ (`projects.winstream.demo`)
+- [ ] Add a Blip GitHub link once its public repo exists (`projects.blip.link`)
 - [ ] Then add `systemctl status winstream` command: green `● active (running)` header with real
       uptime / CPU / RAM figures from the public deployment
 - [x] Put the site on GitHub Pages (`nish8d.github.io`)
@@ -21,7 +22,7 @@ Suggested start: 1, 5, 7 and 9, then 11.
 
 1. Case studies: `cat edgeio --deep` / `cat winstream --deep` (problem, ASCII architecture, decisions, what broke, results)
 2. Demo previews: screenshot or short recording inside each project
-3. A third project from the other public repos
+3. ~~A third project~~ (done 2026-12-26: Blip)
 4. `blog` command with two or three short write-ups
 5. Plain one-page version at `/plain` for people who don't want to type commands
 6. Structured data (name, role, profiles) and a sitemap for search engines

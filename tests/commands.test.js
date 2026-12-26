@@ -160,7 +160,7 @@ test('git status and unknown git subcommands', () => {
 test('kubectl get pods -n skills lists skills as pods', () => {
   const txt = textOf(P.run('kubectl get pods -n skills'));
   assert.match(txt, /NAME\s+READY\s+STATUS/);
-  for (const k of ['kafka', 'ffmpeg', 'docker', 'python', 'pytorch']) assert.match(txt, new RegExp('^' + k + '-[a-z0-9]{5}', 'm'), k);
+  for (const k of ['kafka', 'ffmpeg', 'docker', 'python', 'cuda']) assert.match(txt, new RegExp('^' + k + '-[a-z0-9]{5}', 'm'), k);
   assert.match(txt, /Running/);
   assert.strictEqual(textOf(P.run('kubectl get pods --namespace skills')), txt);
   assert.strictEqual(textOf(P.run('kubectl get pods -n skills', { cols: 200 })), txt);
@@ -270,11 +270,19 @@ test('edgeio links to its demo and source', () => {
   assert.strictEqual(P.run('open edgeio-demo').open, demo);
 });
 
+test('blip shows details, without a dead link while its repo is private', () => {
+  assert.match(textOf(P.run('cat blip')), /CCTV Video Compression[\s\S]*81%[\s\S]*link coming soon/);
+  assert.deepStrictEqual(links('cat blip'), []);
+  assert.strictEqual(P.run('open blip').open, undefined);
+  assert.match(textOf(P.run('open blip')), /coming soon/);
+});
+
 test('projects: the demo link never wraps, wide or narrow', () => {
   for (const cols of [103, 80, 46]) {
     const rows = P.run('projects', { cols }).blocks.filter((l) => l.some((s) => s.type === 'cmd'));
-    assert.strictEqual(rows.length, 2);
+    assert.strictEqual(rows.length, 3);
     for (const l of rows) {
+      if (l.some((s) => s.text === 'cat blip')) continue; // no demo
       assert.ok(l.some((s) => s.text === 'demo'));
       assert.ok(l.map((s) => s.text).join('').length + 2 <= cols, String(cols)); // +2: chip brackets
     }

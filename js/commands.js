@@ -191,7 +191,8 @@
         out.push(blank(), line(t(e.title, 'title'), t(' — ' + e.org, 'accent')), line(t(e.detail + '   ' + e.period, 'dim')));
       }
       out.push(blank(), head('Certificates & activities'), blank());
-      out.push(line(t('- ', 'bullet'), maybeLink(c.certificates.text, c.certificates.link)));
+      c.certificates.items.forEach((s) => out.push(bullet(s)));
+      out.push(line(t('→ ', 'dim'), maybeLink(c.certificates.text, c.certificates.link)), blank());
       out.push(bullet('Co-Founder, Forjanna (For the Jan): social impact venture connecting brands with grassroots causes.'));
       return out;
     },
@@ -253,7 +254,7 @@
         ['Role', c.role],
         ['Uptime', 'since 2022 (B.E. Computer Eng.)'],
         ['Shell', 'python, bash, powershell'],
-        ['Stack', 'kafka · ffmpeg · docker · pytorch'],
+        ['Stack', 'kafka · ffmpeg · docker · timescaledb'],
         ['Contact', c.links.email],
       ];
       return art.map((row, i) => {

@@ -43,7 +43,7 @@ commands: `about projects experience skills education resume contact help`.
 **Commands**
 - `help` — list commands, each clickable.
 - `whoami` / `about` — summary.
-- `projects` / `ls projects` — lists Edgeio and Winstream (clickable).
+- `projects` / `ls projects` — lists Edgeio, Winstream and Blip (clickable).
 - `cat <project>` / `open <project>` — details from resume bullets, stack, GitHub link.
 - `experience` — Blue (DevOps & Data Engineer, DevOps Intern), Orchid intern.
 - `skills` — grouped as on the resume.
@@ -58,7 +58,7 @@ commands: `about projects experience skills education resume contact help`.
 focuses the input, prompt `nishad@portfolio:~$`. Mobile: input still works; hint chips are the main
 navigation.
 
-**Content:** Projects shown: Edgeio and Blue Winstream only (Upup omitted for now). Certificates and
+**Content:** Projects shown: Edgeio, Blue Winstream and Blip, as on the resume. Certificates and
 Forjanna appear under `about` or `education`.
 
 ## Calls made by Claude (correct if wrong)
@@ -98,8 +98,7 @@ Nishad: a pixel pet roaming the screen, **only in empty space**, nothing else on
 - Calls by Claude: no cursor-following; not shown in help's main chip row (listed in `help`).
 
 ## Left open
-- GitHub links for Edgeio and Winstream — placeholders until provided.
-- LinkedIn URL and certificates URL — placeholders until provided.
+- GitHub link for Blip: its repo is private, so the site says "link coming soon".
 
 ## Round 3: sharing, new commands, cat memory
 
